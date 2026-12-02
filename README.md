@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="brand/svg/hronika-horizontal-color.svg" alt="hronika" width="280" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/hronika-horizontal-color-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="brand/svg/hronika-horizontal-color.svg" />
+    <img src="brand/svg/hronika-horizontal-color.svg" alt="hronika" width="280" />
+  </picture>
 </p>
 
 <p align="center">Version control for AI agents.</p>
