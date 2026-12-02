@@ -1,7 +1,15 @@
 {
-	"name": "@jigjoy/hronika",
+	"name": "hronika",
 	"version": "0.1.0",
 	"description": "Version control for AI agents.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jigjoy-ai/hronika.git"
+	},
+	"homepage": "https://github.com/jigjoy-ai/hronika#readme",
+	"bugs": {
+		"url": "https://github.com/jigjoy-ai/hronika/issues"
+	},
 	"type": "module",
 	"main": "./dist/index.cjs",
 	"module": "./dist/index.js",
@@ -23,12 +31,13 @@
 	],
 	"scripts": {
 		"build": "tsup",
-		"dev": "tsup --watch"
+		"dev": "tsup --watch",
+		"prepublishOnly": "npm run build"
 	},
 	"engines": {
 		"node": ">=18"
 	},
-	"license": "ISC",
+	"license": "MIT",
 	"devDependencies": {
 		"@types/node": "^26.6.11",
 		"tsup": "^8.5.1",
