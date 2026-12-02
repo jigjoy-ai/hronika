@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* hronika brand: the checkpoint orange marks what's active */
+:root,
+.dark {
+  --color-fd-primary: #ff5a1f;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #ff5a1f;
+}
