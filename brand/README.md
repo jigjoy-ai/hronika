@@ -10,6 +10,7 @@ The thin knockout ring around the dot separates it from the strokes, like a comm
 | `svg/hronika-mark-*.svg` | Square mark (1:1), transparent. Avatars, social, docs. |
 | `svg/hronika-icon-*.svg` | Square app icon on a rounded tile. Favicons, GitHub org, app stores. |
 | `svg/hronika-horizontal-*.svg` | Full wordmark, transparent. Headers, README, slides. |
+| `svg/hronika-banner.svg` | Dark banner (1280×400) that reads in light and dark themes. README headers, npm, social. PNGs: `png/hronika-banner-{1280,2560}.png`. |
 | `favicon.ico` | 16/32/48/64 px favicon. |
 
 Variants: `color` (ink + orange dot, light bg) · `color-dark` (white + orange dot, dark bg) ·
