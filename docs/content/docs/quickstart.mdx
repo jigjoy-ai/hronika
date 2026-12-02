@@ -1,0 +1,81 @@
+---
+title: Quickstart
+description: Record an agent loop and step back through it.
+---
+
+<Steps>
+
+<Step>
+
+### Install
+
+```bash
+npm install hronika
+```
+
+</Step>
+
+<Step>
+
+### Point it at the API
+
+`createHronika()` reads the API URL from the `HRONIKA_API` environment variable and throws if it is not set.
+
+```bash
+export HRONIKA_API=https://your-hronika-api.example.com
+```
+
+</Step>
+
+<Step>
+
+### Start a loop
+
+```ts
+import { createHronika } from 'hronika';
+
+const hronika = createHronika();
+const { loopId } = await hronika.init();
+```
+
+</Step>
+
+<Step>
+
+### Save checkpoints as your agent runs
+
+Requests store `parameters`. Results store `result`.
+
+```ts
+await hronika.save({
+  loopId,
+  type: 'inference_request',
+  parameters: {
+    model: 'gpt-5.4',
+    input: 'What is the capital of France?',
+  },
+});
+
+await hronika.save({
+  loopId,
+  type: 'inference_result',
+  result: { output_text: 'Paris.' },
+});
+```
+
+</Step>
+
+<Step>
+
+### Undo and redo
+
+```ts
+const request = await hronika.undo(loopId); // back to the inference request
+const result = await hronika.redo(loopId); // forward to the recorded result
+```
+
+</Step>
+
+</Steps>
+
+Next, read [Concepts](/docs/concepts) to see how the cursor moves.

@@ -4,9 +4,10 @@
 	"description": "Version control for AI agents.",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/jigjoy-ai/hronika.git"
+		"url": "git+https://github.com/jigjoy-ai/hronika.git",
+		"directory": "sdks/typescript"
 	},
-	"homepage": "https://github.com/jigjoy-ai/hronika#readme",
+	"homepage": "https://github.com/jigjoy-ai/hronika/tree/main/sdks/typescript#readme",
 	"bugs": {
 		"url": "https://github.com/jigjoy-ai/hronika/issues"
 	},
