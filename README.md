@@ -2,6 +2,8 @@
 
 Version control for AI agents. Hronika persists each inference and tool call in a loop, and lets you return that loop to a past checkpoint.
 
+Set `HRONIKA_API` to the API origin. `createHronika()` reads it from the environment.
+
 ```ts
 import { createHronika } from "hronika"
 

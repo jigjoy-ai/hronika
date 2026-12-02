@@ -24,7 +24,6 @@ export type Loop = {
 }
 
 export type CreateHronikaOptions = {
-	baseUrl: string
 	fetch?: typeof fetch
 }
 
@@ -38,12 +37,17 @@ export class HronikaError extends Error {
 	}
 }
 
-export function createHronika(options: CreateHronikaOptions) {
-	const baseUrl = options.baseUrl.replace(/\/$/, "")
+export function createHronika(options: CreateHronikaOptions = {}) {
+	const baseUrl = process.env.HRONIKA_API
+	if (!baseUrl) {
+		throw new Error("HRONIKA_API is not set")
+	}
+
+	const root = baseUrl.replace(/\/$/, "")
 	const fetchImpl = options.fetch ?? fetch
 
 	async function request<T>(path: string, init?: RequestInit): Promise<T> {
-		const response = await fetchImpl(`${baseUrl}${path}`, {
+		const response = await fetchImpl(`${root}${path}`, {
 			...init,
 			headers: {
 				accept: "application/json",
