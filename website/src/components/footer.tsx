@@ -1,9 +1,8 @@
 import Image from "next/image"
-import { docsUrl, githubUrl } from "@/lib/site"
+import { docsUrl } from "@/lib/site"
 
 // Only pages that exist today. Add links here as they ship.
 const columns = [
-	{ title: "Product", links: [{ label: "GitHub", href: githubUrl }] },
 	{
 		title: "Developers",
 		links: [
@@ -23,7 +22,7 @@ export function Footer() {
 						<p className="mt-5 text-sm text-white/60">Version control for AI agents.</p>
 					</div>
 
-					<nav className="grid w-fit grid-cols-[repeat(2,minmax(9rem,auto))] gap-x-16 gap-y-10 sm:gap-x-24">
+					<nav className="grid w-fit gap-y-10">
 						{columns.map((col) => (
 							<div key={col.title}>
 								<p className="text-sm font-medium">{col.title}</p>
