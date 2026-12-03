@@ -1,5 +1,6 @@
 import { Header } from "@/components/header"
 import { CheckpointTimeline } from "@/components/checkpoint-timeline"
+import { ProblemSection } from "@/components/problem-section"
 import { docsUrl, githubUrl } from "@/lib/site"
 
 export default function Home() {
@@ -57,6 +58,7 @@ export default function Home() {
 						<CheckpointTimeline />
 					</div>
 				</section>
+				<ProblemSection />
 			</main>
 		</>
 	)
