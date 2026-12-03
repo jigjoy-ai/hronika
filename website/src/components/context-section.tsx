@@ -133,7 +133,7 @@ function SummaryTile({ tokens, parts }: { tokens: number; parts: number }) {
 	return (
 		<div
 			className={`min-h-0 overflow-hidden transition-all duration-700 ease-in-out ${shown ? "opacity-100" : "opacity-0"}`}
-			style={{ flexGrow: tokens, flexBasis: 0, padding: shown ? 3 : 0 }}
+			style={{ flexGrow: tokens, flexBasis: 0, padding: shown ? 3 : 0, minHeight: shown ? 56 : 0 }}
 		>
 			<div className={`h-full rounded-md border px-2.5 py-2 ${s.box}`}>
 				<div className={`flex items-center gap-1.5 text-[13px] font-medium ${s.text}`}>
@@ -148,21 +148,26 @@ function SummaryTile({ tokens, parts }: { tokens: number; parts: number }) {
 	)
 }
 
-/** Checkpoint #1 is the full context; each compaction step saves the next one. */
-function CheckpointIndicator({ current }: { current: number }) {
+/**
+ * Read from the back: the newest checkpoint sits on the right, and each
+ * compaction step moves the cursor one checkpoint to the left.
+ */
+function CheckpointIndicator({ step }: { step: number }) {
+	const count = steps.length + 1
+	const current = count - 1 - step // index from the left
 	return (
 		<div className="flex items-center gap-2.5">
 			<div className="flex items-center" aria-hidden>
-				{Array.from({ length: steps.length + 1 }, (_, i) => (
+				{Array.from({ length: count }, (_, i) => (
 					<div key={i} className="flex items-center">
 						{i > 0 && (
-							<span className={`h-px w-3.5 transition-colors duration-500 ${i <= current ? "bg-foreground/60" : "bg-line"}`} />
+							<span className={`h-px w-3.5 transition-colors duration-500 ${i > current ? "bg-foreground/60" : "bg-line"}`} />
 						)}
 						<span
 							className={`rounded-full border transition-all duration-500 ${
 								i === current
 									? "h-3 w-3 border-accent bg-accent ring-[3px] ring-accent/15"
-									: i < current
+									: i > current
 										? "h-2 w-2 border-foreground/60 bg-foreground/60"
 										: "h-2 w-2 border-line bg-white"
 							}`}
@@ -222,7 +227,7 @@ function ContextWindow({ active }: { active: boolean }) {
 							>
 								{status.text}
 							</span>
-							<CheckpointIndicator current={st.applied} />
+							<CheckpointIndicator step={st.applied} />
 							<span className="font-mono text-xs tabular-nums">
 								{k(used)} <span className="text-muted">/ {LIMIT}k</span>
 							</span>
