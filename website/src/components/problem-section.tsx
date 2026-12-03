@@ -21,7 +21,7 @@ const problems: { icon: LucideIcon; title: string; body: string }[] = [
 export function ProblemSection() {
 	return (
 		<section id="problem" className="dark-dots relative bg-[#111113] text-white">
-			<div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+			<div className="mx-auto w-full max-w-[1600px] px-6 py-24 sm:py-32 lg:px-10">
 				<p className="text-center font-mono text-xs uppercase tracking-[0.2em] text-white/70">
 					[ the problem ]
 				</p>
