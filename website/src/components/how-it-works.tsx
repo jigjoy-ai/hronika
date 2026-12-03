@@ -1,7 +1,7 @@
 "use client"
 
 import { BookmarkCheck, Check, GitBranch, Undo2 } from "lucide-react"
-import { BrandLogo, brands, type Brand } from "./brand-logos"
+import { BrandLogo, type Brand } from "./brand-logos"
 import { type ReactNode } from "react"
 import { useInView, useTicker } from "@/lib/use-animation"
 
@@ -128,14 +128,13 @@ function RecordVisual({ active }: { active: boolean }) {
 /* 02 Rewind                                                           */
 /* ------------------------------------------------------------------ */
 
-const rewindSteps: { brand: Brand; label: string; bad?: boolean }[] = [
-	{ brand: "github", label: "Read the issue" },
-	{ brand: "claude", label: "Planned the fix" },
-	{ brand: "githubactions", label: "Tests failed", bad: true },
-	{ brand: "claude", label: "Patched the wrong file", bad: true },
-	{ brand: "openai", label: "Rewrote the auth module", bad: true },
+const rewindSteps: { kind: "llm call" | "tool call"; label: string; bad?: boolean }[] = [
+	{ kind: "llm call", label: "Planned the fix" },
+	{ kind: "tool call", label: "Patched the wrong file", bad: true },
+	{ kind: "tool call", label: "Tests failed", bad: true },
+	{ kind: "llm call", label: "Rewrote the auth module", bad: true },
 ]
-const REWIND_TARGET = 1 // back to "Planned the fix"
+const REWIND_TARGET = 0 // back to "Planned the fix"
 
 function badInContext(cursor: number) {
 	const n = rewindSteps.slice(0, cursor + 1).filter((s) => s.bad).length
@@ -197,7 +196,7 @@ function RewindVisual({ active }: { active: boolean }) {
 									isCursor ? `font-medium ${bad ? "text-red-500" : "text-accent"}` : out ? "text-muted/40" : "text-muted"
 								}`}
 							>
-								{s.brand === "githubactions" ? "Actions" : brands[s.brand].title}
+								{s.kind}
 							</span>
 						</div>
 					)
