@@ -295,7 +295,7 @@ export function ContextSection() {
 	return (
 		<section id="context" className="relative border-t border-line bg-[#fafafa]">
 			<div className="mx-auto w-full max-w-[1600px] px-6 py-24 sm:py-32 lg:px-10">
-				<p className="text-center font-mono text-xs uppercase tracking-[0.2em] text-muted">[ context engineering ]</p>
+				<p className="text-center font-mono text-xs uppercase tracking-[0.2em] text-muted">[ context evolution ]</p>
 				<h2 className="mx-auto mt-6 max-w-6xl text-center text-4xl font-medium tracking-tight sm:text-6xl">
 					Reach your agent&rsquo;s context at any state<span className="text-accent">.</span>
 				</h2>
