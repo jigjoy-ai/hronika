@@ -6,7 +6,7 @@ import { ContextSection } from "@/components/context-section"
 import { ReplaySection } from "@/components/replay-section"
 import { IntegrateSection } from "@/components/integrate-section"
 import { Footer } from "@/components/footer"
-import { docsUrl, githubUrl } from "@/lib/site"
+import { docsUrl } from "@/lib/site"
 
 export default function Home() {
 	return (
@@ -15,15 +15,10 @@ export default function Home() {
 			<main className="relative flex flex-1 flex-col overflow-hidden">
 				<div aria-hidden className="grid-bg pointer-events-none absolute inset-0" />
 				<section className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-24 pt-20 text-center sm:pt-28">
-					<a
-						href={githubUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="mb-8 inline-flex items-center gap-2 rounded-full border border-foreground bg-foreground px-3 py-1 font-mono text-xs uppercase tracking-wider text-white/80 shadow-sm shadow-black/10 transition-colors hover:text-white"
-					>
+					<p className="mb-8 inline-flex cursor-default items-center gap-2 rounded-full border border-foreground bg-foreground px-3 py-1 font-mono text-xs uppercase tracking-wider text-white/80 shadow-sm shadow-black/10 transition-colors hover:text-white">
 						<span className="h-1.5 w-1.5 rounded-full bg-accent" />
 						version control for AI agents
-					</a>
+					</p>
 
 					<h1 className="max-w-4xl text-[2.6rem] font-medium leading-[1.05] tracking-tight sm:text-7xl">
 						Undo for every step
