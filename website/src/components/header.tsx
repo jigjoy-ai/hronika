@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { BrandLogo } from "./brand-logos"
 import { DevelopersMenu } from "./developers-menu"
 import { docsUrl, githubUrl } from "@/lib/site"
 
@@ -20,9 +21,11 @@ export function Header() {
 						href={githubUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hidden rounded-full px-4 py-2 text-sm text-foreground/80 transition-colors hover:text-foreground sm:block"
+						aria-label="Hronika on GitHub"
+						title="GitHub"
+						className="hidden h-9 w-9 items-center justify-center rounded-full opacity-80 transition hover:bg-black/[0.04] hover:opacity-100 sm:flex"
 					>
-						GitHub
+						<BrandLogo brand="github" className="h-5 w-5" />
 					</a>
 					<a
 						href={`${docsUrl}/quickstart`}
