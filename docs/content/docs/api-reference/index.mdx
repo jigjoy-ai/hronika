@@ -5,7 +5,7 @@ description: The HTTP API for saving agent loops as checkpoints and moving throu
 
 ## Hronika HTTP API
 
-Every Hronika feature is a plain HTTP request with JSON bodies, so you can use it from any language. The [TypeScript SDK](/docs/typescript-sdk) is a thin client over these same endpoints.
+Every Hronika feature is a plain HTTP request with JSON bodies, so you can use it from any language. The [Quickstart](/docs/quickstart) shows each call in TypeScript and cURL.
 
 <Callout title="Base URL">
   `https://api.hronika.io`. When you run the backend yourself, use its URL instead, for example `http://localhost:3000`.
@@ -84,7 +84,7 @@ curl -X POST https://api.hronika.io/loops/$LOOP_ID/undo
 | `inference_result` | `result` |
 | `tool_call_result` | `result` |
 
-`parameters`, `result` and the optional `agentState` accept any JSON value. See [Concepts](/docs/concepts) for how the cursor moves.
+`parameters`, `result` and the optional `agentState` accept any JSON value. See [How Hronika Works](/docs/core-concepts/how-hronika-works) for how the cursor moves.
 
 ## Errors
 

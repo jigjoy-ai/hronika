@@ -1,0 +1,28 @@
+---
+title: Undo & Redo
+description: Move the loop back and forward through its checkpoints.
+icon: Undo2
+---
+
+Undo moves the cursor one checkpoint back, redo one checkpoint forward. Both return the checkpoint the cursor lands on.
+
+```ts tab="TypeScript" tab-group="lang"
+const previous = await hronika.undo(loopId)
+const next = await hronika.redo(loopId)
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/undo"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/redo"
+```
+
+## At the ends of the loop
+
+- Undo on the first checkpoint fails with `No checkpoint to undo`.
+- Redo on the last checkpoint fails with `No checkpoint to redo`.
+
+Both return HTTP `404`. See [Errors](/docs/core-concepts/errors).
+
+## Saving after undo
+
+Saving always adds the new checkpoint at the **end** of the loop and moves the cursor there, even if you undid first.

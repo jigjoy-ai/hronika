@@ -1,0 +1,51 @@
+---
+title: How Hronika Works
+description: Loops, checkpoints and the cursor.
+icon: Workflow
+---
+
+## Loop
+
+A loop is one run of your agent. You [create a loop](/docs/core-concepts/create-loop) once and get back a `loopId`. Every other call takes that id.
+
+## Checkpoint
+
+A checkpoint is one step of the loop. Its `type` is one of:
+
+| Type                | Stores       |
+| ------------------- | ------------ |
+| `inference_request` | `parameters` |
+| `tool_call_request` | `parameters` |
+| `inference_result`  | `result`     |
+| `tool_call_result`  | `result`     |
+
+Each saved checkpoint gets an `id` and a `createdAt` timestamp (an ISO date string). You can also store `agentState`, any value you want to keep with that step.
+
+## Cursor
+
+Each loop has a cursor that points at its current checkpoint.
+
+- **Save** adds the checkpoint at the end of the loop and moves the cursor to it.
+- **Undo** moves the cursor one checkpoint back.
+- **Redo** moves the cursor one checkpoint forward.
+- **Current** returns the checkpoint under the cursor.
+
+## Where checkpoints live
+
+Loops and checkpoints are stored by the Hronika API. Every call is a plain HTTP request with JSON, so any language can use it. In TypeScript, the `hronika` package wraps these requests for you.
+
+```ts tab="TypeScript" tab-group="lang"
+import { createHronika } from "hronika"
+
+// Reads the API URL from the HRONIKA_API environment variable.
+const hronika = createHronika()
+
+// Optional: pass your own fetch, for example in tests.
+const testClient = createHronika({ fetch: myFetch })
+```
+
+```bash tab="cURL" tab-group="lang"
+export HRONIKA_API=https://api.hronika.io
+
+curl -X POST "$HRONIKA_API/loops"
+```

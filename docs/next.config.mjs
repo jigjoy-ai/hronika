@@ -7,8 +7,10 @@ const config = {
   reactStrictMode: true,
   async redirects() {
     return [
-      // the SDK page used to be called "API Reference" at /docs/api
-      { source: '/docs/api', destination: '/docs/typescript-sdk', permanent: true },
+      // removed pages
+      { source: '/docs/api', destination: '/docs/quickstart', permanent: true },
+      { source: '/docs/typescript-sdk', destination: '/docs/quickstart', permanent: true },
+      { source: '/docs/concepts', destination: '/docs/core-concepts/how-hronika-works', permanent: true },
     ];
   },
   async rewrites() {

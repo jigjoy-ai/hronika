@@ -1,0 +1,46 @@
+---
+title: Get Checkpoint
+description: Read the current checkpoint, or any checkpoint by its id.
+icon: Search
+---
+
+## Current checkpoint
+
+Returns the checkpoint under the cursor.
+
+```ts tab="TypeScript" tab-group="lang"
+const checkpoint = await hronika.current(loopId)
+```
+
+```bash tab="cURL" tab-group="lang"
+curl "$HRONIKA_API/loops/$LOOP_ID/checkpoints/current"
+```
+
+Before anything is saved, this fails with `No checkpoint to get`.
+
+## Checkpoint by id
+
+Every saved checkpoint has an `id`. Use it to read that step again later.
+
+```ts tab="TypeScript" tab-group="lang"
+const checkpoint = await hronika.get({ loopId, checkpointId })
+```
+
+```bash tab="cURL" tab-group="lang"
+curl "$HRONIKA_API/loops/$LOOP_ID/checkpoints/$CHECKPOINT_ID"
+```
+
+**Response**
+
+```json
+{
+  "id": "0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b",
+  "type": "inference_request",
+  "parameters": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "messages": [{ "role": "user", "content": "What is the capital of France?" }]
+  },
+  "createdAt": "2026-12-03T10:15:30.000Z"
+}
+```

@@ -1,0 +1,23 @@
+---
+title: Create Loop
+description: Start a new agent loop.
+icon: Plus
+---
+
+Create one loop per run of your agent. The response contains the `loopId` that every other call needs.
+
+```ts tab="TypeScript" tab-group="lang"
+const { loopId } = await hronika.init()
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops"
+```
+
+**Response**
+
+```json
+{ "loopId": "6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41" }
+```
+
+A new loop has no checkpoints yet. Continue with [Save Checkpoint](/docs/core-concepts/save-checkpoint).

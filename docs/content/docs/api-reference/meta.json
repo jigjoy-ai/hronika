@@ -1,6 +1,6 @@
 {
   "title": "API Reference",
-  "description": "The Hronika HTTP API",
+  "description": "A set of APIs to integrate agent checkpoints",
   "icon": "Terminal",
   "root": true,
   "pages": [
