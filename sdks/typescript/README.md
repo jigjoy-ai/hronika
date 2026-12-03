@@ -23,22 +23,25 @@ const hronika = createHronika()
 const { loopId } = await hronika.init()
 
 await hronika.save({
-	loopId,
-	type: "inference_request",
-	parameters: {
-		model: "gpt-5.4",
-		input: "What is the capital of France?",
-	},
+  loopId,
+  type: "inference_request",
+  parameters: {
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [
+      { role: "user", content: "What is the capital of France?" },
+    ],
+  },
 })
 
 await hronika.save({
-	loopId,
-	type: "inference_result",
-	result: { output_text: "Paris." },
+  loopId,
+  type: "inference_result",
+  result: { content: [{ type: "text", text: "Paris." }] },
 })
 
-const request = await hronika.undo(loopId) // back to the inference request
-const result = await hronika.redo(loopId) // forward to the recorded result
+await hronika.undo(loopId) // back to the inference request
+await hronika.redo(loopId) // forward to the result
 ```
 
 A checkpoint is one of `inference_request`, `tool_call_request`, `inference_result`, or `tool_call_result`. Requests store `parameters`. Results store `result`.

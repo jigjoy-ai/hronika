@@ -17,8 +17,23 @@ import { createHronika } from "hronika"
 const hronika = createHronika()
 const { loopId } = await hronika.init()
 
-await hronika.save({ loopId, type: "inference_request", parameters: { input: "What is the capital of France?" } })
-await hronika.save({ loopId, type: "inference_result", result: { output_text: "Paris." } })
+await hronika.save({
+  loopId,
+  type: "inference_request",
+  parameters: {
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [
+      { role: "user", content: "What is the capital of France?" },
+    ],
+  },
+})
+
+await hronika.save({
+  loopId,
+  type: "inference_result",
+  result: { content: [{ type: "text", text: "Paris." }] },
+})
 
 await hronika.undo(loopId) // back to the inference request
 await hronika.redo(loopId) // forward to the result
