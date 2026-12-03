@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { docsUrl } from "@/lib/site"
+import { docsUrl, githubUrl } from "@/lib/site"
 
 // Only pages that exist today. Add links here as they ship.
 const columns = [
@@ -8,6 +8,7 @@ const columns = [
 		links: [
 			{ label: "Developer Docs", href: docsUrl },
 			{ label: "API Reference", href: `${docsUrl}/api-reference` },
+			{ label: "GitHub", href: githubUrl },
 		],
 	},
 ]
