@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { BrandLogo } from "./brand-logos"
 import { DevelopersMenu } from "./developers-menu"
-import { docsUrl, githubUrl } from "@/lib/site"
+import { appUrl, githubUrl } from "@/lib/site"
 
 export function Header() {
 	return (
@@ -28,9 +28,7 @@ export function Header() {
 						<BrandLogo brand="github" className="h-5 w-5" />
 					</a>
 					<a
-						href={`${docsUrl}/quickstart`}
-						target="_blank"
-						rel="noopener noreferrer"
+						href={appUrl}
 						className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#e84a12]"
 					>
 						Start for free
