@@ -87,22 +87,17 @@ function LogoChip({ brand, muted = false, size = "sm" }: { brand: Brand; muted?:
 /* ------------------------------------------------------------------ */
 
 const recordSteps: { brand: Brand; running: string; done: string; chips?: string[] }[] = [
-	{ brand: "claude", running: "Asking Claude for flights to SFO", done: "Asked Claude for flights to SFO" },
-	{
-		brand: "expedia",
-		running: "Searching flights on Expedia",
-		done: "Searched flights on Expedia",
-		chips: ["UA 837 · 9:40", "AA 1021 · 11:15", "+10 more"],
-	},
-	{ brand: "claude", running: "Choosing the best flight", done: "Chose UA 837 at 9:40" },
-	{ brand: "stripe", running: "Paying with Stripe", done: "Paid $249 with Stripe" },
-	{ brand: "googlecalendar", running: "Adding the trip to Calendar", done: "Added the trip to Calendar" },
+	{ brand: "github", running: "Reading issue #128 on GitHub", done: "Read issue #128: login fails on Safari" },
+	{ brand: "claude", running: "Asking Claude for a fix", done: "Claude fixed session.ts", chips: ["session.ts", "+12 −4"] },
+	{ brand: "githubactions", running: "Running the tests", done: "Tests pass, 48 of 48" },
+	{ brand: "openai", running: "Asking GPT to review", done: "GPT approved the change" },
+	{ brand: "gmail", running: "Emailing the team", done: "Emailed the team" },
 ]
 
 function RecordVisual({ active }: { active: boolean }) {
 	// two ticks per step (running → saved), plus a final "finished" tick
 	const last = recordSteps.length * 2
-	const t = useTicker(last, 800, active, 4)
+	const t = useTicker(last, 1200, active, 4)
 	const finished = t === last
 	const saved = Math.min(recordSteps.length, Math.floor((t + 1) / 2))
 	const lastSaved = saved - 1
@@ -111,8 +106,8 @@ function RecordVisual({ active }: { active: boolean }) {
 		<div className="flex w-full flex-col text-left lg:min-h-[340px]">
 			<div className="flex items-center justify-between text-sm">
 				<span className="flex items-center gap-2">
-					<span className={`h-2 w-2 rounded-full bg-accent ${finished ? "" : "animate-pulse"}`} />
-					{finished ? <span>Worked for 9s</span> : <span className="shimmer">Working</span>}
+					<span className="h-2 w-2 rounded-full bg-accent" />
+					{finished ? <span>Worked for 9s</span> : <span className="text-muted">Working</span>}
 				</span>
 				<span className="text-xs text-muted tabular-nums">
 					{saved} {saved === 1 ? "checkpoint" : "checkpoints"} saved
@@ -140,7 +135,7 @@ function RecordVisual({ active }: { active: boolean }) {
 											{i === lastSaved ? (
 												<span
 													key={`saved-${i}`}
-													className="save-pop flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent"
+													className="step-in flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent"
 												>
 													<BookmarkCheck aria-hidden className="h-3 w-3" strokeWidth={2.5} />
 													Saved
@@ -185,13 +180,13 @@ function RecordVisual({ active }: { active: boolean }) {
 /* ------------------------------------------------------------------ */
 
 const rewindSteps: { brand: Brand; label: string; bad?: boolean }[] = [
-	{ brand: "claude", label: "Asked Claude" },
-	{ brand: "expedia", label: "Searched Expedia" },
-	{ brand: "stripe", label: "Payment declined", bad: true },
-	{ brand: "stripe", label: "Payment declined", bad: true },
-	{ brand: "claude", label: "Booked a hotel instead", bad: true },
+	{ brand: "github", label: "Read the issue" },
+	{ brand: "claude", label: "Planned the fix" },
+	{ brand: "githubactions", label: "Tests failed", bad: true },
+	{ brand: "claude", label: "Patched the wrong file", bad: true },
+	{ brand: "openai", label: "Rewrote the auth module", bad: true },
 ]
-const REWIND_TARGET = 1 // back to "Searched Expedia"
+const REWIND_TARGET = 1 // back to "Planned the fix"
 
 function badInContext(cursor: number) {
 	const n = rewindSteps.slice(0, cursor + 1).filter((s) => s.bad).length
@@ -200,7 +195,7 @@ function badInContext(cursor: number) {
 
 function RewindVisual({ active }: { active: boolean }) {
 	const last = rewindSteps.length - 1
-	const t = useTicker(last - REWIND_TARGET, 1100, active, 3)
+	const t = useTicker(last - REWIND_TARGET, 1800, active, 2)
 	const cursor = last - t
 	const done = cursor === REWIND_TARGET
 	const pct = (i: number) => (i / last) * 100
@@ -212,12 +207,7 @@ function RewindVisual({ active }: { active: boolean }) {
 					<span className="h-2 w-2 rounded-full bg-accent" />
 					Agent run
 				</span>
-				<span
-					key={t}
-					className={`flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-xs shadow-sm shadow-black/[0.04] ${
-						t > 0 ? "undo-press border-foreground/20" : "border-line"
-					}`}
-				>
+				<span className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs shadow-sm shadow-black/[0.04]">
 					<Undo2 aria-hidden className="h-3.5 w-3.5" />
 					Undo
 					<kbd className="font-mono text-[10px] text-muted">⌘Z</kbd>
@@ -241,12 +231,7 @@ function RewindVisual({ active }: { active: boolean }) {
 							style={{ left: `${pct(i)}%` }}
 						>
 							<span className="relative">
-								{isCursor && (
-									<>
-										<span className="pulse-ring absolute -inset-1 rounded-full bg-accent/40" />
-										<span className="absolute -inset-1 rounded-full ring-2 ring-accent" />
-									</>
-								)}
+								{isCursor && <span className="absolute -inset-1 rounded-full ring-2 ring-accent" />}
 								<LogoChip brand={s.brand} muted={out} size="lg" />
 								{s.bad && (
 									<span
@@ -263,7 +248,7 @@ function RewindVisual({ active }: { active: boolean }) {
 									isCursor ? "font-medium text-accent" : out ? "text-muted/40" : "text-muted"
 								}`}
 							>
-								{brands[s.brand].title}
+								{s.brand === "githubactions" ? "Actions" : brands[s.brand].title}
 							</span>
 						</div>
 					)
@@ -289,7 +274,7 @@ function RewindVisual({ active }: { active: boolean }) {
 					) : (
 						<>
 							<Undo2 aria-hidden className="h-4 w-4 text-muted" />
-							<span className="shimmer">Undid “{rewindSteps[cursor + 1].label}”</span>
+							<span className="text-muted">Undid “{rewindSteps[cursor + 1].label}”</span>
 						</>
 					)}
 				</span>
@@ -309,13 +294,13 @@ function RewindVisual({ active }: { active: boolean }) {
 
 type ResumeRow = { brand: Brand; label: string; time: string; attempt: 1 | 2; badge?: "Failed" | "Attempt 2" }
 const resumeRows: ResumeRow[] = [
-	{ brand: "claude", label: "Asked for a flight to SFO", time: "0:02", attempt: 1 },
-	{ brand: "expedia", label: "Searched flights", time: "0:05", attempt: 1 },
-	{ brand: "claude", label: "Chose UA 837", time: "0:09", attempt: 1 },
-	{ brand: "stripe", label: "Paid for UA 837", time: "0:11", attempt: 1, badge: "Failed" },
-	{ brand: "claude", label: "Chose UA 1157", time: "0:14", attempt: 2, badge: "Attempt 2" },
-	{ brand: "stripe", label: "Paid for UA 1157", time: "0:16", attempt: 2 },
-	{ brand: "gmail", label: "Emailed the itinerary", time: "0:18", attempt: 2 },
+	{ brand: "github", label: "Read issue #128", time: "0:02", attempt: 1 },
+	{ brand: "claude", label: "Planned the fix", time: "0:05", attempt: 1 },
+	{ brand: "claude", label: "Edited login.ts", time: "0:09", attempt: 1 },
+	{ brand: "githubactions", label: "Tests failed", time: "0:11", attempt: 1, badge: "Failed" },
+	{ brand: "openai", label: "Edited session.ts", time: "0:14", attempt: 2, badge: "Attempt 2" },
+	{ brand: "githubactions", label: "Tests pass", time: "0:16", attempt: 2 },
+	{ brand: "github", label: "Opened pull request #129", time: "0:18", attempt: 2 },
 ]
 const BRANCH_FROM = 1 // the last good checkpoint
 const FIRST_RETRY = 4
