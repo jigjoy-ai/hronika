@@ -19,7 +19,7 @@ export default function Home() {
 						href={githubUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-foreground"
+						className="mb-8 inline-flex items-center gap-2 rounded-full border border-foreground bg-foreground px-3 py-1 font-mono text-xs uppercase tracking-wider text-white/80 shadow-sm shadow-black/10 transition-colors hover:text-white"
 					>
 						<span className="h-1.5 w-1.5 rounded-full bg-accent" />
 						version control for AI agents
