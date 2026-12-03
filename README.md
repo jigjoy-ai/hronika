@@ -35,7 +35,7 @@ await hronika.redo(loopId) // forward to the result
 
 Each folder is its own project with its own `package.json`. A Python SDK will live in `sdks/python/`.
 
-The website needs `NEXT_PUBLIC_DOCS_URL`: copy `website/.env.example` to `website/.env.local` for local development, and set it in the Vercel project (`https://docs.hronika.io/docs`) for production.
+The website needs `NEXT_PUBLIC_DOCS_URL`: copy `website/.env.example` to `website/.env.local` for local development, and set it in the Vercel project as a **Config** variable (`https://docs.hronika.io`) for production.
 
 ## License
 
