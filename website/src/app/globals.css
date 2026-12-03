@@ -51,8 +51,43 @@ body {
 	animation: pulse-ring 1.8s ease-out infinite;
 }
 
+@keyframes undo-press {
+	0% {
+		transform: scale(1);
+		background: transparent;
+	}
+	30% {
+		transform: scale(0.92);
+		background: rgb(0 0 0 / 0.06);
+	}
+	100% {
+		transform: scale(1);
+		background: transparent;
+	}
+}
+
+.undo-press {
+	animation: undo-press 0.4s ease-out;
+}
+
+@keyframes draw-in {
+	from {
+		stroke-dashoffset: 200;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+.draw-in {
+	stroke-dasharray: 200;
+	animation: draw-in 0.8s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.pulse-ring {
+	.pulse-ring,
+	.undo-press,
+	.draw-in {
 		animation: none;
 	}
 }
