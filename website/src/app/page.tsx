@@ -5,6 +5,7 @@ import { HowItWorks } from "@/components/how-it-works"
 import { ContextSection } from "@/components/context-section"
 import { ReplaySection } from "@/components/replay-section"
 import { IntegrateSection } from "@/components/integrate-section"
+import { Footer } from "@/components/footer"
 import { docsUrl, githubUrl } from "@/lib/site"
 
 export default function Home() {
@@ -68,6 +69,7 @@ export default function Home() {
 				<ReplaySection />
 				<IntegrateSection />
 			</main>
+			<Footer />
 		</>
 	)
 }
