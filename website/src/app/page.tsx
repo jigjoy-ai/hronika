@@ -40,9 +40,9 @@ export default function Home() {
 							href={`${docsUrl}/quickstart`}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black"
+							className="rounded-full bg-accent px-6 py-3 text-sm font-medium text-white shadow-sm shadow-accent/30 transition-colors hover:bg-[#e84a12]"
 						>
-							Get started
+							Start for free
 						</a>
 						<a
 							href={docsUrl}

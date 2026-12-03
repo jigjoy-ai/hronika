@@ -115,25 +115,6 @@ function CodeCard() {
 	)
 }
 
-function InstallPill() {
-	const [copied, copy] = useCopy()
-	return (
-		<button
-			type="button"
-			onClick={() => copy("npm install hronika")}
-			className="group inline-flex items-center gap-3 rounded-lg border border-line bg-white px-3.5 py-2 font-mono text-sm shadow-sm shadow-black/[0.03] transition-colors hover:border-foreground/30"
-		>
-			<span className="text-accent">$</span>
-			<span>npm install hronika</span>
-			{copied ? (
-				<Check aria-hidden className="h-3.5 w-3.5 text-accent" strokeWidth={2.5} />
-			) : (
-				<Copy aria-hidden className="h-3.5 w-3.5 text-muted group-hover:text-foreground" />
-			)}
-		</button>
-	)
-}
-
 /* ------------------------------------------------------------------ */
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
@@ -159,27 +140,19 @@ export function IntegrateSection() {
 						<p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
 							Save each inference and tool call, then undo, redo or replay it with TypeScript or REST.
 						</p>
-						<div className="mt-8">
-							<InstallPill />
-						</div>
-						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+						<div className="mt-10">
 							<a
 								href={`${docsUrl}/quickstart`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
+								className="group inline-flex items-center gap-2 text-base font-medium text-accent transition-colors hover:text-[#e84a12]"
 							>
-								Open quickstart
-								<ArrowRight aria-hidden className="h-4 w-4" />
-							</a>
-							<a
-								href={`${docsUrl}/api-reference`}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="group inline-flex items-center gap-2 text-sm font-medium"
-							>
-								API reference
-								<ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+								Add checkpoints to your agents
+								<ArrowRight
+									aria-hidden
+									className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
+									strokeWidth={2}
+								/>
 							</a>
 						</div>
 					</div>

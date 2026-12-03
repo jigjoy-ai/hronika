@@ -28,9 +28,9 @@ export function Header() {
 						href={`${docsUrl}/quickstart`}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black"
+						className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#e84a12]"
 					>
-						Get started
+						Start for free
 					</a>
 				</div>
 			</div>
