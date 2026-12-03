@@ -277,7 +277,7 @@ function ContextWindow({ active }: { active: boolean }) {
 						</span>
 						<span className="ml-auto flex items-center gap-1.5 text-foreground/70">
 							<span className="h-1.5 w-1.5 rounded-full bg-accent" />
-							Originals stay in Hronika checkpoints
+							Every state stays in a Hronika checkpoint
 						</span>
 					</div>
 				</div>
@@ -297,11 +297,11 @@ export function ContextSection() {
 			<div className="mx-auto w-full max-w-[1600px] px-6 py-24 sm:py-32 lg:px-10">
 				<p className="text-center font-mono text-xs uppercase tracking-[0.2em] text-muted">[ context engineering ]</p>
 				<h2 className="mx-auto mt-6 max-w-6xl text-center text-4xl font-medium tracking-tight sm:text-6xl">
-					Compact the context. Keep every step<span className="text-accent">.</span>
+					Reach your agent&rsquo;s context at any state<span className="text-accent">.</span>
 				</h2>
-				<p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-relaxed text-muted">
-					Your agent only needs what matters for the next step. Drop failed attempts and summarize long tool output.
-					Every original stays in a checkpoint, one call away.
+				<p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-relaxed text-muted">
+					Hronika records how the context evolves, checkpoint by checkpoint. Go back to any state to engineer the next
+					step or compact the context, without losing what came before.
 				</p>
 
 				<div ref={ref} className="mx-auto mt-16 max-w-6xl sm:mt-20">
