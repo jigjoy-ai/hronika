@@ -1,6 +1,6 @@
 "use client"
 
-import { BookmarkCheck, Check, GitBranch, Undo2, X } from "lucide-react"
+import { BookmarkCheck, Check, GitBranch, Undo2 } from "lucide-react"
 import { BrandLogo, brands, type Brand } from "./brand-logos"
 import { type ReactNode } from "react"
 import { useInView, useTicker } from "@/lib/use-animation"
@@ -19,14 +19,14 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 /* Shared: brand chip                                                  */
 /* ------------------------------------------------------------------ */
 
-function LogoChip({ brand, muted = false, size = "sm" }: { brand: Brand; muted?: boolean; size?: "sm" | "lg" }) {
+function LogoChip({ brand, muted = false }: { brand: Brand; muted?: boolean }) {
 	return (
 		<span
-			className={`relative flex shrink-0 items-center justify-center border border-line bg-white transition-all duration-500 ${
-				size === "lg" ? "h-10 w-10 rounded-full" : "h-6 w-6 rounded-md"
-			} ${muted ? "opacity-35 grayscale" : ""}`}
+			className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-white transition-all duration-500 ${
+				muted ? "opacity-35 grayscale" : ""
+			}`}
 		>
-			<BrandLogo brand={brand} className={size === "lg" ? "h-[18px] w-[18px]" : "h-3.5 w-3.5"} />
+			<BrandLogo brand={brand} className="h-3.5 w-3.5" />
 		</span>
 	)
 }
@@ -164,37 +164,37 @@ function RewindVisual({ active }: { active: boolean }) {
 			</div>
 
 			{/* horizontal checkpoints */}
-			<div className="relative mx-5 mt-12 h-[76px]">
-				<span className="absolute left-0 right-0 top-5 h-px border-t border-dashed border-line" />
+			<div className="relative mx-5 mt-14 h-[52px]">
+				<span className="absolute left-0 right-0 top-[10px] h-[1.5px] bg-line" />
 				<span
-					className="absolute left-0 top-5 h-px bg-foreground/70 transition-all duration-700"
+					className="absolute left-0 top-[10px] h-[1.5px] bg-accent transition-all duration-700"
 					style={{ width: `${pct(cursor)}%` }}
 				/>
 				{rewindSteps.map((s, i) => {
 					const out = i > cursor
 					const isCursor = i === cursor
+					const bad = s.bad && !out
 					return (
 						<div
 							key={i}
 							className="absolute top-0 flex w-20 -translate-x-1/2 flex-col items-center"
 							style={{ left: `${pct(i)}%` }}
 						>
-							<span className="relative">
-								{isCursor && <span className="absolute -inset-1 rounded-full ring-2 ring-accent" />}
-								<LogoChip brand={s.brand} muted={out} size="lg" />
-								{s.bad && (
-									<span
-										className={`absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-red-500 text-white transition-opacity duration-500 ${
-											out ? "opacity-30" : ""
-										}`}
-									>
-										<X aria-hidden className="h-2.5 w-2.5" strokeWidth={3} />
-									</span>
+							<span className="relative flex h-[21px] w-[21px] items-center justify-center">
+								{isCursor && (
+									<span className={`absolute inset-0 rounded-full ${bad ? "bg-red-500/20" : "bg-accent/20"}`} />
 								)}
+								<span
+									className={`relative rounded-full border-[1.5px] transition-all duration-500 ${
+										isCursor
+											? `h-[13px] w-[13px] ${bad ? "border-red-500 bg-red-500" : "border-accent bg-accent"}`
+											: `h-[10px] w-[10px] bg-white ${out ? "border-line" : bad ? "border-red-500" : "border-accent"}`
+									}`}
+								/>
 							</span>
 							<span
-								className={`mt-2 w-full truncate text-center text-[11px] transition-colors duration-500 ${
-									isCursor ? "font-medium text-accent" : out ? "text-muted/40" : "text-muted"
+								className={`mt-3 w-full truncate text-center text-[11px] transition-colors duration-500 ${
+									isCursor ? `font-medium ${bad ? "text-red-500" : "text-accent"}` : out ? "text-muted/40" : "text-muted"
 								}`}
 							>
 								{s.brand === "githubactions" ? "Actions" : brands[s.brand].title}
