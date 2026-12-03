@@ -1,0 +1,116 @@
+---
+title: Save Checkpoint
+description: Record each inference and tool call of the loop.
+icon: Bookmark
+---
+
+Saving adds a checkpoint to the end of the loop and moves the cursor to it. Requests store `parameters`, results store `result`. Both accept any JSON value.
+
+## Inference
+
+Save what you sent to the model, then what came back.
+
+```ts tab="TypeScript" tab-group="lang"
+await hronika.save({
+  loopId,
+  type: "inference_request",
+  parameters: {
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [
+      { role: "user", content: "What is the weather in San Francisco?" },
+    ],
+  },
+})
+
+await hronika.save({
+  loopId,
+  type: "inference_result",
+  result: {
+    content: [
+      { type: "tool_use", name: "get_weather", input: { city: "San Francisco" } },
+    ],
+  },
+})
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "inference_request",
+    "parameters": {
+      "model": "claude-opus-5-5",
+      "max_tokens": 1024,
+      "messages": [
+        { "role": "user", "content": "What is the weather in San Francisco?" }
+      ]
+    }
+  }'
+```
+
+## Tool calls
+
+Save the tool call your agent runs, then its result.
+
+```ts tab="TypeScript" tab-group="lang"
+await hronika.save({
+  loopId,
+  type: "tool_call_request",
+  parameters: { name: "get_weather", input: { city: "San Francisco" } },
+})
+
+await hronika.save({
+  loopId,
+  type: "tool_call_result",
+  result: { temp: 17, sky: "foggy" },
+})
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "tool_call_request",
+    "parameters": { "name": "get_weather", "input": { "city": "San Francisco" } }
+  }'
+
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{ "type": "tool_call_result", "result": { "temp": 17, "sky": "foggy" } }'
+```
+
+## Agent state
+
+Pass `agentState` with any checkpoint to keep your agent's own state for that step.
+
+```ts tab="TypeScript" tab-group="lang"
+await hronika.save({
+  loopId,
+  type: "tool_call_result",
+  result: { temp: 17, sky: "foggy" },
+  agentState: { step: 3, plan: ["check weather", "answer"] },
+})
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "tool_call_result",
+    "result": { "temp": 17, "sky": "foggy" },
+    "agentState": { "step": 3, "plan": ["check weather", "answer"] }
+  }'
+```
+
+**Response**: the saved checkpoint.
+
+```json
+{
+  "id": "0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b",
+  "type": "tool_call_result",
+  "result": { "temp": 17, "sky": "foggy" },
+  "agentState": { "step": 3, "plan": ["check weather", "answer"] },
+  "createdAt": "2026-12-03T10:15:30.000Z"
+}
+```

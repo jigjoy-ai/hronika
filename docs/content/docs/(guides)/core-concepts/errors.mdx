@@ -1,0 +1,35 @@
+---
+title: Errors
+description: What fails, and how to handle it.
+icon: TriangleExclamationPoint
+---
+
+Failed requests return an HTTP status and a JSON body with an `error` message. In TypeScript, they throw a `HronikaError` with the same `status` and message.
+
+```ts tab="TypeScript" tab-group="lang"
+import { HronikaError } from "hronika"
+
+try {
+  await hronika.undo(loopId)
+} catch (error) {
+  if (error instanceof HronikaError && error.status === 404) {
+    console.log(error.message) // "No checkpoint to undo"
+  }
+}
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -i -X POST "$HRONIKA_API/loops/$LOOP_ID/undo"
+# HTTP/1.1 404 Not Found
+# {"error":"No checkpoint to undo"}
+```
+
+| Message                     | Status | When                                        |
+| --------------------------- | ------ | ------------------------------------------- |
+| `Loop <id> not found`       | 404    | The loop does not exist.                    |
+| `Checkpoint <id> not found` | 404    | No checkpoint with that id in the loop.     |
+| `No checkpoint to undo`     | 404    | Undo on the first checkpoint.               |
+| `No checkpoint to redo`     | 404    | Redo on the last checkpoint.                |
+| `No checkpoint to get`      | 404    | Current checkpoint before anything is saved.|
+
+In TypeScript, `createHronika()` also throws `HRONIKA_API is not set` when the environment variable is missing.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { docsUrl } from "@/lib/site"
 
 const items = [
-	{ label: "Docs", description: "Guides, concepts and the TypeScript SDK", href: docsUrl },
+	{ label: "Docs", description: "Quickstart and core concepts", href: docsUrl },
 	{ label: "API Reference", description: "The HTTP API, for any language", href: `${docsUrl}/api-reference` },
 ]
 

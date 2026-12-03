@@ -1,7 +1,18 @@
 {
   "title": "Documentation",
-  "description": "Guides and the TypeScript SDK",
+  "description": "Quickstart and core concepts",
   "icon": "BookOpen",
   "root": true,
-  "pages": ["index", "quickstart", "concepts", "typescript-sdk"]
+  "pages": [
+    "---[Rocket]Getting Started---",
+    "index",
+    "quickstart",
+    "---[Brain]Core Concepts---",
+    "core-concepts/how-hronika-works",
+    "core-concepts/create-loop",
+    "core-concepts/save-checkpoint",
+    "core-concepts/undo-redo",
+    "core-concepts/get-checkpoint",
+    "core-concepts/errors"
+  ]
 }

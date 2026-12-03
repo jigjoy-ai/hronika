@@ -51,7 +51,7 @@ export default function Home() {
 					</div>
 
 					<p className="mt-5 font-mono text-xs text-muted">
-						TypeScript SDK &nbsp;·&nbsp; Undo / redo for agent loops
+						Undo / redo for agent loops &nbsp;·&nbsp; Any model, any language
 					</p>
 
 					<div className="mt-16 flex w-full justify-center">

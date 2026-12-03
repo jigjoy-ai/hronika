@@ -1,7 +1,19 @@
 ---
 title: Quickstart
-description: Record an agent loop and step back through it.
+description: Record your first agent loop and step back through it in a few minutes.
+icon: Zap
 ---
+
+In a few minutes you will create a loop, save an inference request and its result as checkpoints, and move back and forward between them. Follow along in TypeScript or cURL.
+
+## Prerequisites
+
+- The URL of your Hronika API
+- Node.js 18+ for TypeScript, or cURL
+
+## Record your first loop
+
+Pick a tab and use the same one for every step below.
 
 <Steps>
 
@@ -9,61 +21,98 @@ description: Record an agent loop and step back through it.
 
 ### Install
 
-```bash
+```bash tab="TypeScript" tab-group="lang"
 npm install hronika
 ```
 
-</Step>
-
-<Step>
-
-### Point it at the API
-
-`createHronika()` reads the API URL from the `HRONIKA_API` environment variable and throws if it is not set.
-
-```bash
-export HRONIKA_API=https://your-hronika-api.example.com
+```bash tab="cURL" tab-group="lang"
+# Nothing to install. You only need cURL.
 ```
 
 </Step>
 
 <Step>
 
-### Start a loop
+### Set the API URL
 
-```ts
-import { createHronika } from 'hronika';
+```bash tab="TypeScript" tab-group="lang"
+export HRONIKA_API=https://api.hronika.io
+```
 
-const hronika = createHronika();
-const { loopId } = await hronika.init();
+```bash tab="cURL" tab-group="lang"
+export HRONIKA_API=https://api.hronika.io
 ```
 
 </Step>
 
 <Step>
 
-### Save checkpoints as your agent runs
+### Create a loop
 
-Requests store `parameters`. Results store `result`.
+A loop is one run of your agent. Every other call takes its `loopId`.
 
-```ts
+```ts tab="TypeScript" tab-group="lang"
+import { createHronika } from "hronika"
+
+const hronika = createHronika()
+const { loopId } = await hronika.init()
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops"
+# {"loopId":"6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41"}
+
+export LOOP_ID=6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41
+```
+
+</Step>
+
+<Step>
+
+### Save checkpoints
+
+Save what you sent to the model, then what came back.
+
+```ts tab="TypeScript" tab-group="lang"
 await hronika.save({
   loopId,
-  type: 'inference_request',
+  type: "inference_request",
   parameters: {
-    model: 'claude-opus-5-5',
+    model: "claude-opus-5-5",
     max_tokens: 1024,
     messages: [
-      { role: 'user', content: 'What is the capital of France?' },
+      { role: "user", content: "What is the capital of France?" },
     ],
   },
-});
+})
 
 await hronika.save({
   loopId,
-  type: 'inference_result',
-  result: { content: [{ type: 'text', text: 'Paris.' }] },
-});
+  type: "inference_result",
+  result: { content: [{ type: "text", text: "Paris." }] },
+})
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "inference_request",
+    "parameters": {
+      "model": "claude-opus-5-5",
+      "max_tokens": 1024,
+      "messages": [
+        { "role": "user", "content": "What is the capital of France?" }
+      ]
+    }
+  }'
+
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "inference_result",
+    "result": { "content": [{ "type": "text", "text": "Paris." }] }
+  }'
 ```
 
 </Step>
@@ -72,13 +121,26 @@ await hronika.save({
 
 ### Undo and redo
 
-```ts
-const request = await hronika.undo(loopId); // back to the inference request
-const result = await hronika.redo(loopId); // forward to the recorded result
+Move back to the request, then forward to the result again.
+
+```ts tab="TypeScript" tab-group="lang"
+const request = await hronika.undo(loopId)
+const result = await hronika.redo(loopId)
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/undo"
+curl -X POST "$HRONIKA_API/loops/$LOOP_ID/redo"
 ```
 
 </Step>
 
 </Steps>
 
-Next, read [Concepts](/docs/concepts) to see how the cursor moves.
+## What's next?
+
+<Cards>
+  <Card title="How Hronika Works" href="/docs/core-concepts/how-hronika-works" description="Loops, checkpoints and the cursor." />
+  <Card title="Save Checkpoint" href="/docs/core-concepts/save-checkpoint" description="All four checkpoint types, with agent state." />
+  <Card title="API Reference" href="/docs/api-reference" description="Every HTTP endpoint." />
+</Cards>
