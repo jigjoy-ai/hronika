@@ -162,24 +162,31 @@ export function IntegrateSection() {
 						<div className="mt-8">
 							<InstallPill />
 						</div>
-						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+						<div className="mt-10 flex flex-col items-start gap-4">
 							<a
 								href={`${docsUrl}/quickstart`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
+								className="group inline-flex items-center gap-3 text-xl font-medium text-foreground"
 							>
-								Open quickstart
-								<ArrowRight aria-hidden className="h-4 w-4" />
+								Add checkpoints to your agents
+								<ArrowRight
+									aria-hidden
+									className="h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-x-1.5"
+									strokeWidth={1.75}
+								/>
 							</a>
 							<a
 								href={`${docsUrl}/api-reference`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="group inline-flex items-center gap-2 text-sm font-medium"
+								className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
 							>
-								API reference
-								<ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+								or browse the API reference
+								<ArrowRight
+									aria-hidden
+									className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1"
+								/>
 							</a>
 						</div>
 					</div>
