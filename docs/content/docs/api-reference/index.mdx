@@ -1,0 +1,100 @@
+---
+title: API Reference Overview
+description: The HTTP API for saving agent loops as checkpoints and moving through them.
+---
+
+## Hronika HTTP API
+
+Every Hronika feature is a plain HTTP request with JSON bodies, so you can use it from any language. The [TypeScript SDK](/docs/typescript-sdk) is a thin client over these same endpoints.
+
+<Callout title="Base URL">
+  `https://api.hronika.io`. When you run the backend yourself, use its URL instead, for example `http://localhost:3000`.
+</Callout>
+
+## Quick start
+
+Three requests record a step and take it back:
+
+<Steps>
+
+<Step>
+
+### Create a loop
+
+```bash
+curl -X POST https://api.hronika.io/loops
+```
+
+```json
+{ "loopId": "6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41" }
+```
+
+</Step>
+
+<Step>
+
+### Save a checkpoint
+
+```bash
+curl -X POST https://api.hronika.io/loops/$LOOP_ID/checkpoints \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "inference_request",
+    "parameters": {
+      "model": "claude-opus-5-5",
+      "max_tokens": 1024,
+      "messages": [
+        { "role": "user", "content": "What is the capital of France?" }
+      ]
+    }
+  }'
+```
+
+</Step>
+
+<Step>
+
+### Undo
+
+```bash
+curl -X POST https://api.hronika.io/loops/$LOOP_ID/undo
+```
+
+</Step>
+
+</Steps>
+
+## Endpoints
+
+| Method | Path | What it does |
+| ------ | ---- | ------------ |
+| `POST` | [`/loops`](/docs/api-reference/loops/create-loop) | Create a loop |
+| `POST` | [`/loops/{loopId}/checkpoints`](/docs/api-reference/checkpoints/save-checkpoint) | Save a checkpoint |
+| `GET` | [`/loops/{loopId}/checkpoints/{checkpointId}`](/docs/api-reference/checkpoints/get-checkpoint) | Get one checkpoint |
+| `GET` | [`/loops/{loopId}/checkpoints/current`](/docs/api-reference/checkpoints/get-current-checkpoint) | Get the checkpoint under the cursor |
+| `POST` | [`/loops/{loopId}/undo`](/docs/api-reference/navigation/undo) | Move the cursor one checkpoint back |
+| `POST` | [`/loops/{loopId}/redo`](/docs/api-reference/navigation/redo) | Move the cursor one checkpoint forward |
+
+## Checkpoint types
+
+| `type` | Body field |
+| ------ | ---------- |
+| `inference_request` | `parameters` |
+| `tool_call_request` | `parameters` |
+| `inference_result` | `result` |
+| `tool_call_result` | `result` |
+
+`parameters`, `result` and the optional `agentState` accept any JSON value. See [Concepts](/docs/concepts) for how the cursor moves.
+
+## Errors
+
+Errors return a JSON body with an `error` message:
+
+```json
+{ "error": "No checkpoint to undo" }
+```
+
+| Status | When |
+| ------ | ---- |
+| `404` | The loop or checkpoint does not exist, or there is nothing to undo, redo or get. |
+| `500` | Something went wrong on the server. |

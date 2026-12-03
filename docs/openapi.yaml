@@ -1,0 +1,313 @@
+openapi: 3.1.0
+info:
+  title: Hronika API
+  version: 0.1.0
+  description: >-
+    Version control for AI agents. Save every inference and tool call of an agent
+    loop as a checkpoint, then move the loop back and forward through them.
+servers:
+  - url: https://api.hronika.io
+    description: Production
+  - url: http://localhost:3000
+    description: Local backend
+tags:
+  - name: Loops
+    description: Create agent loops.
+  - name: Checkpoints
+    description: Save and read the steps of a loop.
+  - name: Navigation
+    description: Move a loop's cursor back and forward.
+
+paths:
+  /loops:
+    post:
+      operationId: create-loop
+      tags: [Loops]
+      summary: Create Loop
+      description: Creates an empty loop and returns its id. Pass this id to every other endpoint.
+      responses:
+        "201":
+          description: The loop was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loop"
+              example:
+                loopId: 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41
+
+  /loops/{loopId}/checkpoints:
+    post:
+      operationId: save-checkpoint
+      tags: [Checkpoints]
+      summary: Save Checkpoint
+      description: >-
+        Appends a checkpoint to the end of the loop and moves the cursor to it.
+        Requests (`inference_request`, `tool_call_request`) store `parameters`.
+        Results (`inference_result`, `tool_call_result`) store `result`.
+      parameters:
+        - $ref: "#/components/parameters/LoopId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckpointInput"
+            examples:
+              inferenceRequest:
+                summary: Inference request
+                value:
+                  type: inference_request
+                  parameters:
+                    model: claude-opus-5-5
+                    max_tokens: 1024
+                    messages:
+                      - role: user
+                        content: What is the capital of France?
+              inferenceResult:
+                summary: Inference result
+                value:
+                  type: inference_result
+                  result:
+                    content:
+                      - type: text
+                        text: Paris.
+              toolCallRequest:
+                summary: Tool call request
+                value:
+                  type: tool_call_request
+                  parameters:
+                    name: get_weather
+                    input:
+                      city: San Francisco
+              toolCallResult:
+                summary: Tool call result
+                value:
+                  type: tool_call_result
+                  result:
+                    temp: 17
+                    sky: foggy
+                  agentState:
+                    step: 3
+      responses:
+        "201":
+          description: The saved checkpoint.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkpoint"
+              example:
+                id: 0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b
+                type: inference_request
+                parameters:
+                  model: claude-opus-5-5
+                  max_tokens: 1024
+                  messages:
+                    - role: user
+                      content: What is the capital of France?
+                createdAt: "2026-12-03T10:15:30.000Z"
+        "404":
+          $ref: "#/components/responses/LoopNotFound"
+
+  /loops/{loopId}/checkpoints/current:
+    get:
+      operationId: get-current-checkpoint
+      tags: [Checkpoints]
+      summary: Get Current Checkpoint
+      description: Returns the checkpoint under the loop's cursor.
+      parameters:
+        - $ref: "#/components/parameters/LoopId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Checkpoint"
+        "404":
+          description: The loop does not exist, or nothing has been saved yet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                loopNotFound:
+                  summary: Loop not found
+                  value:
+                    error: Loop 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41 not found
+                empty:
+                  summary: Nothing saved yet
+                  value:
+                    error: No checkpoint to get
+
+  /loops/{loopId}/checkpoints/{checkpointId}:
+    get:
+      operationId: get-checkpoint
+      tags: [Checkpoints]
+      summary: Get Checkpoint
+      description: Returns one checkpoint of the loop by its id.
+      parameters:
+        - $ref: "#/components/parameters/LoopId"
+        - name: checkpointId
+          in: path
+          required: true
+          description: Id of the checkpoint, as returned by Save Checkpoint.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          $ref: "#/components/responses/Checkpoint"
+        "404":
+          description: The loop or the checkpoint does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Checkpoint 0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b not found
+
+  /loops/{loopId}/undo:
+    post:
+      operationId: undo
+      tags: [Navigation]
+      summary: Undo
+      description: Moves the cursor one checkpoint back and returns that checkpoint.
+      parameters:
+        - $ref: "#/components/parameters/LoopId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Checkpoint"
+        "404":
+          description: The loop does not exist, or the cursor is already on the first checkpoint.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No checkpoint to undo
+
+  /loops/{loopId}/redo:
+    post:
+      operationId: redo
+      tags: [Navigation]
+      summary: Redo
+      description: Moves the cursor one checkpoint forward and returns that checkpoint.
+      parameters:
+        - $ref: "#/components/parameters/LoopId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Checkpoint"
+        "404":
+          description: The loop does not exist, or the cursor is already on the last checkpoint.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No checkpoint to redo
+
+components:
+  parameters:
+    LoopId:
+      name: loopId
+      in: path
+      required: true
+      description: Id of the loop, as returned by Create Loop.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Checkpoint:
+      description: The checkpoint.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Checkpoint"
+          example:
+            id: 0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b
+            type: inference_request
+            parameters:
+              model: claude-opus-5-5
+              max_tokens: 1024
+              messages:
+                - role: user
+                  content: What is the capital of France?
+            createdAt: "2026-12-03T10:15:30.000Z"
+    LoopNotFound:
+      description: The loop does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Loop 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41 not found
+
+  schemas:
+    Loop:
+      type: object
+      required: [loopId]
+      properties:
+        loopId:
+          type: string
+          format: uuid
+          description: Id of the new loop.
+
+    CheckpointInput:
+      oneOf:
+        - $ref: "#/components/schemas/RequestCheckpointInput"
+        - $ref: "#/components/schemas/ResultCheckpointInput"
+
+    RequestCheckpointInput:
+      title: Request
+      type: object
+      required: [type, parameters]
+      properties:
+        type:
+          type: string
+          enum: [inference_request, tool_call_request]
+        parameters:
+          description: >-
+            What was sent: the model request (model, messages, …) or the tool name and input.
+            Any JSON value.
+        agentState:
+          description: Optional state of your agent at this step. Any JSON value.
+
+    ResultCheckpointInput:
+      title: Result
+      type: object
+      required: [type, result]
+      properties:
+        type:
+          type: string
+          enum: [inference_result, tool_call_result]
+        result:
+          description: What came back from the model or the tool. Any JSON value.
+        agentState:
+          description: Optional state of your agent at this step. Any JSON value.
+
+    Checkpoint:
+      type: object
+      required: [id, type, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Id of the checkpoint.
+        type:
+          type: string
+          enum: [inference_request, tool_call_request, inference_result, tool_call_result]
+        parameters:
+          description: Set on `inference_request` and `tool_call_request`.
+        result:
+          description: Set on `inference_result` and `tool_call_result`.
+        agentState:
+          description: The agent state saved with this checkpoint, if any.
+        createdAt:
+          type: string
+          format: date-time
+          description: When the checkpoint was saved.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: What went wrong.

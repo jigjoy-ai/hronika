@@ -5,6 +5,12 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      // the SDK page used to be called "API Reference" at /docs/api
+      { source: '/docs/api', destination: '/docs/typescript-sdk', permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       {

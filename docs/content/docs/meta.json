@@ -1,4 +1,3 @@
 {
-  "title": "hronika",
-  "pages": ["index", "quickstart", "concepts", "api"]
+  "pages": ["(guides)", "api-reference"]
 }

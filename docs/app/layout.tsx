@@ -7,6 +7,7 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL('https://docs.hronika.io'),
   title: { template: '%s · hronika docs', default: 'hronika docs' },
   description: 'Version control for AI agents.',
 };
