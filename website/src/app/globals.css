@@ -70,6 +70,21 @@ body {
 	animation: undo-press 0.4s ease-out;
 }
 
+@keyframes step-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.step-in {
+	animation: step-in 0.35s ease-out both;
+}
+
 @keyframes draw-in {
 	from {
 		stroke-dashoffset: 200;
@@ -87,6 +102,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
 	.pulse-ring,
 	.undo-press,
+	.step-in,
 	.draw-in {
 		animation: none;
 	}

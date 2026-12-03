@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, GitBranch, Sparkles, Undo2, Wrench } from "lucide-react"
+import { Check, GitBranch, LoaderCircle, Sparkles, Undo2, Wrench } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 
 /* ------------------------------------------------------------------ */
@@ -84,53 +84,80 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 /* 01 Record                                                           */
 /* ------------------------------------------------------------------ */
 
-const recordSteps: { kind: Kind; type: string; label: ReactNode }[] = [
-	{ kind: "inference", type: "inference_request", label: <>Find a flight to <b className="font-medium">SFO</b> on Friday</> },
-	{ kind: "tool", type: "tool_call_request", label: <>search_flights(&#123; to: &quot;SFO&quot; &#125;)</> },
-	{ kind: "tool", type: "tool_call_result", label: <>12 flights found</> },
-	{ kind: "inference", type: "inference_result", label: <>UA 837 at 9:40 fits best</> },
+const recordSteps: { kind: Kind; type: string; label: string; running: string }[] = [
+	{ kind: "inference", type: "inference_request", label: "Find a flight to SFO on Friday", running: "Calling claude-opus-5-5" },
+	{ kind: "tool", type: "tool_call_request", label: "search_flights({ to: \"SFO\" })", running: "Running search_flights" },
+	{ kind: "tool", type: "tool_call_result", label: "12 flights found", running: "Tool returned" },
+	{ kind: "inference", type: "inference_result", label: "UA 837 at 9:40 fits best", running: "Model answered" },
 ]
+const PHASES = 3 // running → saving → saved
 
 function RecordVisual({ active }: { active: boolean }) {
-	// two ticks per row: appear, then "Saved"
-	const t = useTicker(recordSteps.length * 2, 650, active)
-	const saved = recordSteps.filter((_, i) => t >= i * 2 + 1).length
+	const t = useTicker(recordSteps.length * PHASES - 1, 700, active, 3)
+	const step = Math.floor(t / PHASES)
+	const phase = t % PHASES // 0 running, 1 saving, 2 saved
+	const s = recordSteps[step]
+	const savedCount = step + (phase === 2 ? 1 : 0)
 	return (
 		<Card>
-			<div className="flex items-center justify-between border-b border-line px-3 py-2 font-mono text-[11px] text-muted">
-				<span>loop · 6f1c…9c41</span>
-				<span className="tabular-nums">{saved} checkpoints</span>
+			<div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[11px] text-muted">
+				<span>agent loop</span>
+				<span className="tabular-nums">{savedCount} saved</span>
 			</div>
-			<ul className="space-y-1.5 p-2.5">
-				{recordSteps.map((s, i) => {
-					const shown = t >= i * 2
-					const isSaved = t >= i * 2 + 1
+
+			<div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 py-6">
+				{/* the step, swapped in place */}
+				<div key={step} className="step-in w-full rounded-xl border border-line bg-white p-4 shadow-sm shadow-black/[0.03]">
+					<div className="flex items-center gap-2 font-mono text-[11px] text-muted">
+						<KindIcon kind={s.kind} />
+						{s.type}
+					</div>
+					<p className="mt-2 truncate text-[15px] text-foreground">{s.label}</p>
+				</div>
+
+				{/* micro status */}
+				<div className="flex h-7 items-center">
+					<span
+						key={`${step}-${phase}`}
+						className={`step-in flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] ${
+							phase === 2 ? "border-accent/30 bg-accent/[0.06] text-accent" : "border-line bg-white text-muted"
+						}`}
+					>
+						{phase === 2 ? (
+							<Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} />
+						) : (
+							<LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin" />
+						)}
+						{phase === 0 ? s.running : phase === 1 ? "Saving checkpoint" : "Saved"}
+					</span>
+				</div>
+			</div>
+
+			{/* saved checkpoints */}
+			<div className="flex items-center justify-center gap-0 border-t border-line px-4 py-3.5">
+				{recordSteps.map((_, i) => {
+					const saved = i < savedCount
+					const current = i === step && phase !== 2
 					return (
-						<li
-							key={s.type}
-							className={`rounded-lg border px-2.5 py-2 transition-all duration-500 ${
-								shown ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
-							} ${isSaved ? "border-line bg-white" : "border-accent/40 bg-accent/[0.04]"}`}
-						>
-							<div className="flex items-center justify-between gap-2">
-								<span className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
-									<KindIcon kind={s.kind} />
-									{s.type}
-								</span>
+						<div key={i} className="flex items-center">
+							{i > 0 && (
 								<span
-									className={`flex items-center gap-1 text-[11px] font-medium text-accent transition-opacity duration-300 ${
-										isSaved ? "opacity-100" : "opacity-0"
-									}`}
-								>
-									<Check aria-hidden className="h-3 w-3" strokeWidth={2.5} />
-									Saved
-								</span>
-							</div>
-							<p className="mt-1 truncate pl-[30px] text-[13px] text-foreground">{s.label}</p>
-						</li>
+									className={`h-px w-10 transition-colors duration-500 ${i < savedCount ? "bg-accent" : "bg-line"}`}
+								/>
+							)}
+							<span
+								className={`h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
+									saved
+										? "scale-110 border-accent bg-accent"
+										: current
+											? "border-accent bg-white"
+											: "border-line bg-white"
+								}`}
+							/>
+						</div>
 					)
 				})}
-			</ul>
+			</div>
 		</Card>
 	)
 }
@@ -151,82 +178,97 @@ const REWIND_TARGET = 1 // back to "search_flights"
 
 function RewindVisual({ active }: { active: boolean }) {
 	const last = rewindSteps.length - 1
-	const undos = last - REWIND_TARGET
-	// t = 0: everything in context, then one undo per tick
-	const t = useTicker(undos, 900, active, 3)
+	const t = useTicker(last - REWIND_TARGET, 1000, active, 3)
 	const cursor = last - t
-	const inContext = rewindSteps.slice(0, cursor + 1)
-	const failures = inContext.filter((s) => s.bad).length
-	const ROW = 34
+	const current = rewindSteps[cursor]
+	const failures = rewindSteps.slice(0, cursor + 1).filter((s) => s.bad).length
+	const pct = (i: number) => (i / last) * 100
+
 	return (
 		<Card>
-			<div className="flex items-center justify-between border-b border-line px-3 py-2">
+			<div className="flex items-center justify-between border-b border-line px-4 py-2.5">
 				<span className="font-mono text-[11px] text-muted tabular-nums">
 					cursor {cursor + 1}/{rewindSteps.length}
 				</span>
 				<span
 					key={t}
-					className={`flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] ${
+					className={`flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
 						t > 0 ? "undo-press border-foreground text-foreground" : "border-line text-muted"
 					}`}
 				>
 					<Undo2 aria-hidden className="h-3 w-3" /> undo
 				</span>
 			</div>
-			<div className="relative flex-1 px-3 py-2.5">
-				{/* rail */}
-				<span aria-hidden className="absolute left-[19px] w-px bg-line" style={{ top: 10 + ROW / 2, height: ROW * last }} />
-				<span
-					aria-hidden
-					className="absolute left-[19px] w-px bg-foreground transition-all duration-500"
-					style={{ top: 10 + ROW / 2, height: ROW * cursor }}
-				/>
-				{/* cursor */}
-				<span
-					aria-hidden
-					className="absolute left-[14px] h-[11px] w-[11px] transition-all duration-500"
-					style={{ top: 10 + ROW / 2 + ROW * cursor - 5 }}
-				>
-					<span className="pulse-ring absolute inset-0 rounded-full bg-accent" />
-					<span className="absolute inset-0 rounded-full bg-accent ring-2 ring-white" />
-				</span>
-				<ul>
+
+			<div className="flex flex-1 flex-col justify-center gap-7 px-6 py-6">
+				{/* horizontal checkpoints */}
+				<div className="relative mx-2 h-10">
+					<span className="absolute left-0 right-0 top-[7px] h-px bg-line" />
+					<span
+						className="absolute left-0 top-[7px] h-px bg-foreground transition-all duration-500"
+						style={{ width: `${pct(cursor)}%` }}
+					/>
 					{rewindSteps.map((s, i) => {
 						const out = i > cursor
+						const isCursor = i === cursor
+						const Icon = s.kind === "inference" ? Sparkles : Wrench
 						return (
-							<li key={i} className="flex items-center gap-2 pl-6" style={{ height: ROW }}>
-								<span
-									aria-hidden
-									className={`-ml-[20px] mr-[11px] h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-500 ${
-										i === cursor ? "opacity-0" : out ? "border-line bg-white" : "border-foreground bg-foreground"
-									}`}
-								/>
-								<KindIcon kind={s.kind} muted={out} />
-								<span
-									className={`min-w-0 flex-1 truncate text-[13px] transition-colors duration-500 ${
-										out ? "text-muted/50 line-through decoration-muted/40" : "text-foreground"
-									}`}
-								>
-									{s.label}
-								</span>
-								{s.bad && (
+							<div
+								key={i}
+								className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-2"
+								style={{ left: `${pct(i)}%` }}
+							>
+								<span className="relative flex h-[15px] w-[15px] items-center justify-center">
+									{isCursor && <span className="pulse-ring absolute inset-0 rounded-full bg-accent" />}
 									<span
-										className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] transition-colors duration-500 ${
-											out ? "bg-black/[0.03] text-muted/50" : "bg-red-50 text-red-500"
+										className={`relative rounded-full border-2 transition-all duration-500 ${
+											isCursor
+												? "h-[15px] w-[15px] border-accent bg-accent"
+												: out
+													? "h-[11px] w-[11px] border-line bg-white"
+													: "h-[11px] w-[11px] border-foreground bg-foreground"
 										}`}
-									>
-										{s.bad}
-									</span>
-								)}
-							</li>
+									/>
+									{s.bad && !isCursor && (
+										<span
+											className={`absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full transition-opacity duration-500 ${
+												out ? "bg-red-400/40" : "bg-red-500"
+											}`}
+										/>
+									)}
+								</span>
+								<Icon
+									aria-hidden
+									className={`h-3.5 w-3.5 transition-colors duration-500 ${out ? "text-muted/40" : "text-muted"}`}
+								/>
+							</div>
 						)
 					})}
-				</ul>
+				</div>
+
+				{/* the checkpoint under the cursor */}
+				<div key={cursor} className="step-in rounded-xl border border-line bg-white p-4 shadow-sm shadow-black/[0.03]">
+					<div className="flex items-center justify-between gap-2">
+						<span className="flex items-center gap-2 font-mono text-[11px] text-muted">
+							<KindIcon kind={current.kind} />
+							checkpoint {cursor + 1}
+						</span>
+						{current.bad ? (
+							<span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] text-red-500">{current.bad}</span>
+						) : (
+							<span className="flex items-center gap-1 text-[11px] font-medium text-accent">
+								<Check aria-hidden className="h-3 w-3" strokeWidth={2.5} /> Good
+							</span>
+						)}
+					</div>
+					<p className="mt-2 truncate text-[15px] text-foreground">{current.label}</p>
+				</div>
 			</div>
-			<div className="flex items-center justify-between border-t border-line px-3 py-2 font-mono text-[11px]">
+
+			<div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px]">
 				<span className="text-muted">context</span>
 				<span className={`tabular-nums transition-colors duration-500 ${failures ? "text-red-500" : "text-accent"}`}>
-					{inContext.length} steps · {failures ? `${failures} bad` : "clean"}
+					{cursor + 1} steps · {failures ? `${failures} bad` : "clean"}
 				</span>
 			</div>
 		</Card>
