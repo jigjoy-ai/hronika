@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { docsUrl } from "@/lib/site"
 
 const items = [
-	{ label: "Docs", description: "Quickstart and core concepts", href: docsUrl },
-	{ label: "API Reference", description: "The HTTP API, for any language", href: `${docsUrl}/api-reference` },
+	{ label: "Docs", description: "Integrate Hronika into your product", href: docsUrl },
+	{ label: "API Reference", description: "A set of APIs to integrate agent checkpoints", href: `${docsUrl}/api-reference` },
 ]
 
 export function DevelopersMenu() {
