@@ -1,6 +1,7 @@
 "use client"
 
-import { Check, GitBranch, LoaderCircle, Sparkles, Undo2, Wrench } from "lucide-react"
+import { BookmarkCheck, Check, GitBranch, Undo2, X } from "lucide-react"
+import { BrandLogo, brands, type Brand } from "./brand-logos"
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 
 /* ------------------------------------------------------------------ */
@@ -55,21 +56,6 @@ function useTicker(last: number, ms: number, active: boolean, hold = 3) {
 /* Shared bits                                                         */
 /* ------------------------------------------------------------------ */
 
-type Kind = "inference" | "tool"
-
-function KindIcon({ kind, muted = false }: { kind: Kind; muted?: boolean }) {
-	const Icon = kind === "inference" ? Sparkles : Wrench
-	return (
-		<span
-			className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors duration-500 ${
-				muted ? "border-line bg-white text-muted/60" : "border-line bg-white text-foreground"
-			}`}
-		>
-			<Icon aria-hidden className="h-3.5 w-3.5" strokeWidth={2} />
-		</span>
-	)
-}
-
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
 	return (
 		<div
@@ -81,84 +67,116 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 }
 
 /* ------------------------------------------------------------------ */
+/* Shared: brand chip                                                  */
+/* ------------------------------------------------------------------ */
+
+function LogoChip({ brand, muted = false, size = "sm" }: { brand: Brand; muted?: boolean; size?: "sm" | "lg" }) {
+	return (
+		<span
+			className={`relative flex shrink-0 items-center justify-center border border-line bg-white transition-all duration-500 ${
+				size === "lg" ? "h-10 w-10 rounded-full" : "h-6 w-6 rounded-md"
+			} ${muted ? "opacity-35 grayscale" : ""}`}
+		>
+			<BrandLogo brand={brand} className={size === "lg" ? "h-[18px] w-[18px]" : "h-3.5 w-3.5"} />
+		</span>
+	)
+}
+
+/* ------------------------------------------------------------------ */
 /* 01 Record                                                           */
 /* ------------------------------------------------------------------ */
 
-const recordSteps: { kind: Kind; type: string; label: string; running: string }[] = [
-	{ kind: "inference", type: "inference_request", label: "Find a flight to SFO on Friday", running: "Calling claude-opus-5-5" },
-	{ kind: "tool", type: "tool_call_request", label: "search_flights({ to: \"SFO\" })", running: "Running search_flights" },
-	{ kind: "tool", type: "tool_call_result", label: "12 flights found", running: "Tool returned" },
-	{ kind: "inference", type: "inference_result", label: "UA 837 at 9:40 fits best", running: "Model answered" },
+const recordSteps: { brand: Brand; running: string; done: string; chips?: string[] }[] = [
+	{ brand: "claude", running: "Asking Claude for flights to SFO", done: "Asked Claude for flights to SFO" },
+	{
+		brand: "expedia",
+		running: "Searching flights on Expedia",
+		done: "Searched flights on Expedia",
+		chips: ["UA 837 · 9:40", "AA 1021 · 11:15", "+10 more"],
+	},
+	{ brand: "claude", running: "Choosing the best flight", done: "Chose UA 837 at 9:40" },
+	{ brand: "stripe", running: "Paying with Stripe", done: "Paid $249 with Stripe" },
+	{ brand: "googlecalendar", running: "Adding the trip to Calendar", done: "Added the trip to Calendar" },
 ]
-const PHASES = 3 // running → saving → saved
 
 function RecordVisual({ active }: { active: boolean }) {
-	const t = useTicker(recordSteps.length * PHASES - 1, 700, active, 3)
-	const step = Math.floor(t / PHASES)
-	const phase = t % PHASES // 0 running, 1 saving, 2 saved
-	const s = recordSteps[step]
-	const savedCount = step + (phase === 2 ? 1 : 0)
+	// two ticks per step (running → saved), plus a final "finished" tick
+	const last = recordSteps.length * 2
+	const t = useTicker(last, 800, active, 4)
+	const finished = t === last
+	const saved = Math.min(recordSteps.length, Math.floor((t + 1) / 2))
+	const lastSaved = saved - 1
+
 	return (
-		<Card>
-			<div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[11px] text-muted">
-				<span>agent loop</span>
-				<span className="tabular-nums">{savedCount} saved</span>
+		<div className="flex w-full flex-col text-left lg:min-h-[340px]">
+			<div className="flex items-center justify-between text-sm">
+				<span className="flex items-center gap-2">
+					<span className={`h-2 w-2 rounded-full bg-accent ${finished ? "" : "animate-pulse"}`} />
+					{finished ? <span>Worked for 9s</span> : <span className="shimmer">Working</span>}
+				</span>
+				<span className="text-xs text-muted tabular-nums">
+					{saved} {saved === 1 ? "checkpoint" : "checkpoints"} saved
+				</span>
 			</div>
 
-			<div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 py-6">
-				{/* the step, swapped in place */}
-				<div key={step} className="step-in w-full rounded-xl border border-line bg-white p-4 shadow-sm shadow-black/[0.03]">
-					<div className="flex items-center gap-2 font-mono text-[11px] text-muted">
-						<KindIcon kind={s.kind} />
-						{s.type}
-					</div>
-					<p className="mt-2 truncate text-[15px] text-foreground">{s.label}</p>
-				</div>
-
-				{/* micro status */}
-				<div className="flex h-7 items-center">
-					<span
-						key={`${step}-${phase}`}
-						className={`step-in flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] ${
-							phase === 2 ? "border-accent/30 bg-accent/[0.06] text-accent" : "border-line bg-white text-muted"
-						}`}
-					>
-						{phase === 2 ? (
-							<Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} />
-						) : (
-							<LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin" />
-						)}
-						{phase === 0 ? s.running : phase === 1 ? "Saving checkpoint" : "Saved"}
-					</span>
-				</div>
-			</div>
-
-			{/* saved checkpoints */}
-			<div className="flex items-center justify-center gap-0 border-t border-line px-4 py-3.5">
-				{recordSteps.map((_, i) => {
-					const saved = i < savedCount
-					const current = i === step && phase !== 2
+			<ol className="relative mt-5">
+				{recordSteps.map((s, i) => {
+					if (t < i * 2) return null
+					const running = t === i * 2
+					const isSaved = !running
+					const isLast = i === recordSteps.length - 1
 					return (
-						<div key={i} className="flex items-center">
-							{i > 0 && (
-								<span
-									className={`h-px w-10 transition-colors duration-500 ${i < savedCount ? "bg-accent" : "bg-line"}`}
-								/>
-							)}
-							<span
-								className={`h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
-									saved
-										? "scale-110 border-accent bg-accent"
-										: current
-											? "border-accent bg-white"
-											: "border-line bg-white"
-								}`}
-							/>
-						</div>
+						<li key={i} className="step-in relative flex gap-3 pb-4">
+							{/* rail */}
+							{!isLast && t > i * 2 + 1 && <span className="absolute bottom-0 left-[11px] top-7 w-px bg-line" />}
+							<LogoChip brand={s.brand} />
+							<div className="min-w-0 flex-1 pt-0.5">
+								<div className="flex items-center gap-2">
+									<span className={`truncate text-sm ${running ? "shimmer" : "text-foreground"}`}>
+										{running ? s.running : s.done}
+									</span>
+									{isSaved && (
+										<span className="relative ml-auto flex h-5 shrink-0 items-center">
+											{i === lastSaved ? (
+												<span
+													key={`saved-${i}`}
+													className="save-pop flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent"
+												>
+													<BookmarkCheck aria-hidden className="h-3 w-3" strokeWidth={2.5} />
+													Saved
+												</span>
+											) : (
+												<span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
+											)}
+										</span>
+									)}
+								</div>
+								{s.chips && isSaved && (
+									<div className="mt-2 flex flex-wrap gap-1.5">
+										{s.chips.map((c) => (
+											<span
+												key={c}
+												className="rounded-md border border-line bg-white px-2 py-0.5 text-[11px] text-muted shadow-sm shadow-black/[0.03]"
+											>
+												{c}
+											</span>
+										))}
+									</div>
+								)}
+							</div>
+						</li>
 					)
 				})}
-			</div>
-		</Card>
+				{finished && (
+					<li className="step-in flex items-center gap-3">
+						<span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white">
+							<Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3} />
+						</span>
+						<span className="text-sm font-medium">Every step saved as a checkpoint</span>
+					</li>
+				)}
+			</ol>
+		</div>
 	)
 }
 
@@ -166,112 +184,122 @@ function RecordVisual({ active }: { active: boolean }) {
 /* 02 Rewind                                                           */
 /* ------------------------------------------------------------------ */
 
-const rewindSteps: { kind: Kind; label: string; bad?: string }[] = [
-	{ kind: "inference", label: "Find a flight to SFO" },
-	{ kind: "tool", label: "search_flights → 12 flights" },
-	{ kind: "inference", label: "Picked UA 837", bad: "Sold out" },
-	{ kind: "tool", label: "book_flight(UA 837)", bad: "Failed" },
-	{ kind: "tool", label: "book_flight(UA 837)", bad: "Failed" },
-	{ kind: "inference", label: "Booked a hotel instead", bad: "Off track" },
+const rewindSteps: { brand: Brand; label: string; bad?: boolean }[] = [
+	{ brand: "claude", label: "Asked Claude" },
+	{ brand: "expedia", label: "Searched Expedia" },
+	{ brand: "stripe", label: "Payment declined", bad: true },
+	{ brand: "stripe", label: "Payment declined", bad: true },
+	{ brand: "claude", label: "Booked a hotel instead", bad: true },
 ]
-const REWIND_TARGET = 1 // back to "search_flights"
+const REWIND_TARGET = 1 // back to "Searched Expedia"
+
+function badInContext(cursor: number) {
+	const n = rewindSteps.slice(0, cursor + 1).filter((s) => s.bad).length
+	return `${n} bad ${n === 1 ? "step" : "steps"} in context`
+}
 
 function RewindVisual({ active }: { active: boolean }) {
 	const last = rewindSteps.length - 1
-	const t = useTicker(last - REWIND_TARGET, 1000, active, 3)
+	const t = useTicker(last - REWIND_TARGET, 1100, active, 3)
 	const cursor = last - t
-	const current = rewindSteps[cursor]
-	const failures = rewindSteps.slice(0, cursor + 1).filter((s) => s.bad).length
+	const done = cursor === REWIND_TARGET
 	const pct = (i: number) => (i / last) * 100
 
 	return (
-		<Card>
-			<div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-				<span className="font-mono text-[11px] text-muted tabular-nums">
-					cursor {cursor + 1}/{rewindSteps.length}
+		<div className="flex w-full flex-col text-left lg:min-h-[340px]">
+			<div className="flex items-center justify-between text-sm">
+				<span className="flex items-center gap-2">
+					<span className="h-2 w-2 rounded-full bg-accent" />
+					Agent run
 				</span>
 				<span
 					key={t}
-					className={`flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
-						t > 0 ? "undo-press border-foreground text-foreground" : "border-line text-muted"
+					className={`flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-xs shadow-sm shadow-black/[0.04] ${
+						t > 0 ? "undo-press border-foreground/20" : "border-line"
 					}`}
 				>
-					<Undo2 aria-hidden className="h-3 w-3" /> undo
+					<Undo2 aria-hidden className="h-3.5 w-3.5" />
+					Undo
+					<kbd className="font-mono text-[10px] text-muted">⌘Z</kbd>
 				</span>
 			</div>
 
-			<div className="flex flex-1 flex-col justify-center gap-7 px-6 py-6">
-				{/* horizontal checkpoints */}
-				<div className="relative mx-2 h-10">
-					<span className="absolute left-0 right-0 top-[7px] h-px bg-line" />
-					<span
-						className="absolute left-0 top-[7px] h-px bg-foreground transition-all duration-500"
-						style={{ width: `${pct(cursor)}%` }}
-					/>
-					{rewindSteps.map((s, i) => {
-						const out = i > cursor
-						const isCursor = i === cursor
-						const Icon = s.kind === "inference" ? Sparkles : Wrench
-						return (
-							<div
-								key={i}
-								className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-2"
-								style={{ left: `${pct(i)}%` }}
-							>
-								<span className="relative flex h-[15px] w-[15px] items-center justify-center">
-									{isCursor && <span className="pulse-ring absolute inset-0 rounded-full bg-accent" />}
+			{/* horizontal checkpoints */}
+			<div className="relative mx-5 mt-12 h-[76px]">
+				<span className="absolute left-0 right-0 top-5 h-px border-t border-dashed border-line" />
+				<span
+					className="absolute left-0 top-5 h-px bg-foreground/70 transition-all duration-700"
+					style={{ width: `${pct(cursor)}%` }}
+				/>
+				{rewindSteps.map((s, i) => {
+					const out = i > cursor
+					const isCursor = i === cursor
+					return (
+						<div
+							key={i}
+							className="absolute top-0 flex w-20 -translate-x-1/2 flex-col items-center"
+							style={{ left: `${pct(i)}%` }}
+						>
+							<span className="relative">
+								{isCursor && (
+									<>
+										<span className="pulse-ring absolute -inset-1 rounded-full bg-accent/40" />
+										<span className="absolute -inset-1 rounded-full ring-2 ring-accent" />
+									</>
+								)}
+								<LogoChip brand={s.brand} muted={out} size="lg" />
+								{s.bad && (
 									<span
-										className={`relative rounded-full border-2 transition-all duration-500 ${
-											isCursor
-												? "h-[15px] w-[15px] border-accent bg-accent"
-												: out
-													? "h-[11px] w-[11px] border-line bg-white"
-													: "h-[11px] w-[11px] border-foreground bg-foreground"
+										className={`absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-red-500 text-white transition-opacity duration-500 ${
+											out ? "opacity-30" : ""
 										}`}
-									/>
-									{s.bad && !isCursor && (
-										<span
-											className={`absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full transition-opacity duration-500 ${
-												out ? "bg-red-400/40" : "bg-red-500"
-											}`}
-										/>
-									)}
-								</span>
-								<Icon
-									aria-hidden
-									className={`h-3.5 w-3.5 transition-colors duration-500 ${out ? "text-muted/40" : "text-muted"}`}
-								/>
-							</div>
-						)
-					})}
-				</div>
-
-				{/* the checkpoint under the cursor */}
-				<div key={cursor} className="step-in rounded-xl border border-line bg-white p-4 shadow-sm shadow-black/[0.03]">
-					<div className="flex items-center justify-between gap-2">
-						<span className="flex items-center gap-2 font-mono text-[11px] text-muted">
-							<KindIcon kind={current.kind} />
-							checkpoint {cursor + 1}
-						</span>
-						{current.bad ? (
-							<span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] text-red-500">{current.bad}</span>
-						) : (
-							<span className="flex items-center gap-1 text-[11px] font-medium text-accent">
-								<Check aria-hidden className="h-3 w-3" strokeWidth={2.5} /> Good
+									>
+										<X aria-hidden className="h-2.5 w-2.5" strokeWidth={3} />
+									</span>
+								)}
 							</span>
-						)}
-					</div>
-					<p className="mt-2 truncate text-[15px] text-foreground">{current.label}</p>
-				</div>
+							<span
+								className={`mt-2 w-full truncate text-center text-[11px] transition-colors duration-500 ${
+									isCursor ? "font-medium text-accent" : out ? "text-muted/40" : "text-muted"
+								}`}
+							>
+								{brands[s.brand].title}
+							</span>
+						</div>
+					)
+				})}
 			</div>
 
-			<div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px]">
-				<span className="text-muted">context</span>
-				<span className={`tabular-nums transition-colors duration-500 ${failures ? "text-red-500" : "text-accent"}`}>
-					{cursor + 1} steps · {failures ? `${failures} bad` : "clean"}
+			{/* status, changing in place */}
+			<div className="mt-8 flex justify-center">
+				<span
+					key={t}
+					className="step-in flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm shadow-sm shadow-black/[0.04]"
+				>
+					{t === 0 ? (
+						<>
+							<span className="h-2 w-2 rounded-full bg-red-500" />
+							<span className="text-foreground">Off track: {rewindSteps[last].label.toLowerCase()}</span>
+						</>
+					) : done ? (
+						<>
+							<Check aria-hidden className="h-4 w-4 text-accent" strokeWidth={2.5} />
+							<span className="text-foreground">Back at “{rewindSteps[cursor].label}”</span>
+						</>
+					) : (
+						<>
+							<Undo2 aria-hidden className="h-4 w-4 text-muted" />
+							<span className="shimmer">Undid “{rewindSteps[cursor + 1].label}”</span>
+						</>
+					)}
 				</span>
 			</div>
-		</Card>
+			<p
+				className={`mt-3 text-center text-xs transition-colors duration-500 ${done ? "text-accent" : "text-muted"}`}
+			>
+				{done ? "Context is clean again" : badInContext(cursor)}
+			</p>
+		</div>
 	)
 }
 
@@ -279,15 +307,15 @@ function RewindVisual({ active }: { active: boolean }) {
 /* 03 Resume                                                           */
 /* ------------------------------------------------------------------ */
 
-type ResumeRow = { kind: Kind; label: string; time: string; attempt: 1 | 2; badge?: "Failed" | "Attempt 2" }
+type ResumeRow = { brand: Brand; label: string; time: string; attempt: 1 | 2; badge?: "Failed" | "Attempt 2" }
 const resumeRows: ResumeRow[] = [
-	{ kind: "inference", label: "Find a flight to SFO", time: "0:02", attempt: 1 },
-	{ kind: "tool", label: "Searched flights", time: "0:05", attempt: 1 },
-	{ kind: "inference", label: "Picked UA 837", time: "0:09", attempt: 1 },
-	{ kind: "tool", label: "Book UA 837", time: "0:11", attempt: 1, badge: "Failed" },
-	{ kind: "inference", label: "Picked UA 1157", time: "0:14", attempt: 2, badge: "Attempt 2" },
-	{ kind: "tool", label: "Book UA 1157", time: "0:16", attempt: 2 },
-	{ kind: "inference", label: "Booked UA 1157 ✓", time: "0:18", attempt: 2 },
+	{ brand: "claude", label: "Asked for a flight to SFO", time: "0:02", attempt: 1 },
+	{ brand: "expedia", label: "Searched flights", time: "0:05", attempt: 1 },
+	{ brand: "claude", label: "Chose UA 837", time: "0:09", attempt: 1 },
+	{ brand: "stripe", label: "Paid for UA 837", time: "0:11", attempt: 1, badge: "Failed" },
+	{ brand: "claude", label: "Chose UA 1157", time: "0:14", attempt: 2, badge: "Attempt 2" },
+	{ brand: "stripe", label: "Paid for UA 1157", time: "0:16", attempt: 2 },
+	{ brand: "gmail", label: "Emailed the itinerary", time: "0:18", attempt: 2 },
 ]
 const BRANCH_FROM = 1 // the last good checkpoint
 const FIRST_RETRY = 4
@@ -373,7 +401,7 @@ function ResumeVisual({ active }: { active: boolean }) {
 								} ${i === current ? "bg-accent/[0.06]" : ""}`}
 								style={{ height: ROW }}
 							>
-								<KindIcon kind={r.kind} muted={faded} />
+								<LogoChip brand={r.brand} muted={faded} />
 								<span
 									className={`min-w-0 truncate text-[13px] transition-colors duration-500 ${
 										faded ? "text-muted/50" : "text-foreground"
