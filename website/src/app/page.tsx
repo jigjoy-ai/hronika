@@ -34,6 +34,8 @@ export default function Home() {
 					<div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
 						<a
 							href={appUrl}
+							target="_blank"
+							rel="noopener noreferrer"
 							className="rounded-full bg-accent px-6 py-3 text-sm font-medium text-white shadow-sm shadow-accent/30 transition-colors hover:bg-[#e84a12]"
 						>
 							Start for free

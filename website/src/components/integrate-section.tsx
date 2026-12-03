@@ -143,6 +143,8 @@ export function IntegrateSection() {
 						<div className="mt-10">
 							<a
 								href={appUrl}
+								target="_blank"
+								rel="noopener noreferrer"
 								className="group inline-flex items-center gap-2 text-base font-medium text-accent transition-colors hover:text-[#e84a12]"
 							>
 								Add checkpoints to your agents
