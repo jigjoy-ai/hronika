@@ -1,14 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { docsUrl, githubUrl } from "@/lib/site"
+import { docsUrl } from "@/lib/site"
 
 const items = [
-	{ label: "Documentation", description: "Guides and concepts", href: docsUrl },
-	{ label: "Quickstart", description: "Your first checkpoint in 2 minutes", href: `${docsUrl}/quickstart` },
+	{ label: "Docs", description: "Guides, concepts and the TypeScript SDK", href: docsUrl },
 	{ label: "API Reference", description: "The HTTP API, for any language", href: `${docsUrl}/api-reference` },
-	{ label: "TypeScript SDK", description: "The hronika npm package", href: `${docsUrl}/typescript-sdk` },
-	{ label: "GitHub", description: "Source code and issues", href: githubUrl },
 ]
 
 export function DevelopersMenu() {
