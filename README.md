@@ -2,7 +2,7 @@
   <img src="brand/svg/hronika-banner.svg" alt="hronika" width="100%" />
 </p>
 
-<p align="center">Version control for AI agents.</p>
+<h2 align="center">Version control for AI agents.</h2>
 
 Hronika saves each inference and tool call in an agent loop as a checkpoint, and lets you move the loop back to an earlier checkpoint, or forward again.
 
