@@ -12,10 +12,26 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 })
 
+const title = "hronika — Version control for AI agents"
+const description =
+	"Hronika saves every inference and tool call in your agent loop as a checkpoint, so you can step back to any point and run it again."
+
 export const metadata: Metadata = {
-	title: "hronika — Version control for AI agents",
-	description:
-		"Hronika saves every inference and tool call in your agent loop as a checkpoint, so you can step back to any point and run it again.",
+	metadataBase: new URL("https://www.hronika.io"),
+	title,
+	description,
+	openGraph: {
+		title,
+		description,
+		url: "/",
+		siteName: "hronika",
+		type: "website",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title,
+		description,
+	},
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

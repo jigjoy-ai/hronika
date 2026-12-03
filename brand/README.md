@@ -16,6 +16,19 @@ The thin knockout ring around the dot separates it from the strokes, like a comm
 Variants: `color` (ink + orange dot, light bg) · `color-dark` (white + orange dot, dark bg) ·
 `black` · `white` (one-color). PNGs in `png/` at several sizes (`-h256` = 256 px tall).
 
+## Social and SEO banners
+Dark background, white wordmark, the tagline "Version control for AI agents", and a faint timeline that runs into the checkpoint dot.
+Each comes as `svg/<name>.svg`, `png/<name>.png` and `png/<name>@2x.png`.
+
+| Name | Size | Use |
+|---|---|---|
+| `hronika-og` | 1200×630 | Open Graph / SEO image. Link previews on LinkedIn, X, Slack. Used by the website. |
+| `hronika-x-header` | 1500×500 | X (Twitter) profile header |
+| `hronika-linkedin-cover` | 1128×191 | LinkedIn company page cover |
+| `hronika-linkedin-banner` | 1584×396 | LinkedIn personal profile background |
+
+Regenerate with `python3 source/banners.py . <Geist-Regular.ttf> <Geist-Mono-Regular.ttf>` (needs `fonttools`, `cairosvg`).
+
 ## Colors
 | Name | Hex | Role |
 |---|---|---|
