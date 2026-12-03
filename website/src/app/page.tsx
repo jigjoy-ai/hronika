@@ -2,6 +2,7 @@ import { Header } from "@/components/header"
 import { CheckpointTimeline } from "@/components/checkpoint-timeline"
 import { ProblemSection } from "@/components/problem-section"
 import { HowItWorks } from "@/components/how-it-works"
+import { ContextSection } from "@/components/context-section"
 import { docsUrl, githubUrl } from "@/lib/site"
 
 export default function Home() {
@@ -61,6 +62,7 @@ export default function Home() {
 				</section>
 				<ProblemSection />
 				<HowItWorks />
+				<ContextSection />
 			</main>
 		</>
 	)

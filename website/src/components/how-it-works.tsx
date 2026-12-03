@@ -2,59 +2,8 @@
 
 import { BookmarkCheck, Check, GitBranch, Undo2, X } from "lucide-react"
 import { BrandLogo, brands, type Brand } from "./brand-logos"
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
-
-/* ------------------------------------------------------------------ */
-/* Animation helpers                                                   */
-/* ------------------------------------------------------------------ */
-
-/** True once the element has scrolled into view. */
-function useInView<T extends Element>() {
-	const ref = useRef<T>(null)
-	const [inView, setInView] = useState(false)
-	useEffect(() => {
-		const el = ref.current
-		if (!el) return
-		const io = new IntersectionObserver(([e]) => e.isIntersecting && setInView(true), { threshold: 0.3 })
-		io.observe(el)
-		return () => io.disconnect()
-	}, [])
-	return [ref, inView] as const
-}
-
-const reducedQuery = "(prefers-reduced-motion: reduce)"
-
-function usePrefersReducedMotion() {
-	return useSyncExternalStore(
-		(onChange) => {
-			const mq = window.matchMedia(reducedQuery)
-			mq.addEventListener("change", onChange)
-			return () => mq.removeEventListener("change", onChange)
-		},
-		() => window.matchMedia(reducedQuery).matches,
-		() => false,
-	)
-}
-
-/**
- * A looping step counter: 0, 1, … last, then holds for `hold` ticks and starts over.
- * Shows `last` when motion is reduced or before the section is visible.
- */
-function useTicker(last: number, ms: number, active: boolean, hold = 3) {
-	const reduced = usePrefersReducedMotion()
-	const running = active && !reduced
-	const [i, setI] = useState(0)
-	useEffect(() => {
-		if (!running) return
-		const id = setInterval(() => setI((n) => (n + 1) % (last + 1 + hold)), ms)
-		return () => clearInterval(id)
-	}, [running, last, ms, hold])
-	return running ? Math.min(i, last) : last
-}
-
-/* ------------------------------------------------------------------ */
-/* Shared bits                                                         */
-/* ------------------------------------------------------------------ */
+import { type ReactNode } from "react"
+import { useInView, useTicker } from "@/lib/use-animation"
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
 	return (
