@@ -1,0 +1,18 @@
+{
+  "title": "API Reference",
+  "description": "The Hronika HTTP API",
+  "icon": "Terminal",
+  "root": true,
+  "pages": [
+    "index",
+    "---Loops---",
+    "loops/create-loop",
+    "---Checkpoints---",
+    "checkpoints/save-checkpoint",
+    "checkpoints/get-checkpoint",
+    "checkpoints/get-current-checkpoint",
+    "---Navigation---",
+    "navigation/undo",
+    "navigation/redo"
+  ]
+}

@@ -50,6 +50,8 @@ await hronika.redo(loopId) // forward to the result
 
 Each folder is its own project with its own `package.json`. A Python SDK will live in `sdks/python/`.
 
+The API Reference in the docs is generated from [`docs/openapi.yaml`](docs/openapi.yaml). After changing it, run `cd docs && npm run generate:api` and commit the regenerated pages.
+
 The website needs `NEXT_PUBLIC_DOCS_URL`: copy `website/.env.example` to `website/.env.local` for local development, and set it in the Vercel project as a **Config** variable (`https://docs.hronika.io`) for production.
 
 ## License
