@@ -72,7 +72,9 @@ function KindIcon({ kind, muted = false }: { kind: Kind; muted?: boolean }) {
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
 	return (
-		<div className={`w-full rounded-xl border border-line bg-white text-left shadow-sm shadow-black/[0.03] ${className}`}>
+		<div
+			className={`flex min-h-[340px] w-full flex-col rounded-xl border border-black/[0.06] bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_40px_-12px_rgba(0,0,0,0.14)] ${className}`}
+		>
 			{children}
 		</div>
 	)
@@ -171,7 +173,7 @@ function RewindVisual({ active }: { active: boolean }) {
 					<Undo2 aria-hidden className="h-3 w-3" /> undo
 				</span>
 			</div>
-			<div className="relative px-3 py-2.5">
+			<div className="relative flex-1 px-3 py-2.5">
 				{/* rail */}
 				<span aria-hidden className="absolute left-[19px] w-px bg-line" style={{ top: 10 + ROW / 2, height: ROW * last }} />
 				<span
@@ -413,8 +415,8 @@ export function HowItWorks() {
 								[ {n} {tag} ]
 							</p>
 							<h3 className="mt-4 text-lg font-medium">{title}</h3>
-							<p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-							<div className="mt-8 flex flex-1 items-end rounded-xl bg-[#f6f6f7] p-4 sm:p-5">
+							<p className="mt-2 text-sm leading-relaxed text-muted lg:min-h-[4.25rem]">{body}</p>
+							<div className="mt-8 flex flex-1">
 								<Visual active={inView} />
 							</div>
 						</div>
