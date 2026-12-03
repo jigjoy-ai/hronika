@@ -36,6 +36,10 @@ body {
 	background-size: 18px 18px;
 }
 
+.hatch {
+	background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 7px);
+}
+
 @keyframes pulse-ring {
 	0% {
 		transform: scale(1);
