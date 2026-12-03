@@ -17,13 +17,13 @@ export function Footer() {
 	return (
 		<footer className="bg-[#111113] text-white">
 			<div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-16 sm:pt-20 lg:px-10">
-				<div className="flex flex-col gap-12 md:flex-row md:justify-between">
+				<div className="grid gap-12 md:grid-cols-2">
 					<div>
 						<Image src="/hronika-horizontal-color-dark.svg" alt="hronika" width={132} height={28} />
 						<p className="mt-5 text-sm text-white/60">Version control for AI agents.</p>
 					</div>
 
-					<nav className="grid grid-cols-2 gap-x-16 gap-y-10 sm:gap-x-24">
+					<nav className="grid w-fit grid-cols-[repeat(2,minmax(9rem,auto))] gap-x-16 gap-y-10 sm:gap-x-24">
 						{columns.map((col) => (
 							<div key={col.title}>
 								<p className="text-sm font-medium">{col.title}</p>
