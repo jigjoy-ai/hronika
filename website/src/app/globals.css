@@ -51,23 +51,37 @@ body {
 	animation: pulse-ring 1.8s ease-out infinite;
 }
 
-@keyframes undo-press {
-	0% {
-		transform: scale(1);
-		background: transparent;
+@keyframes step-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
 	}
-	30% {
-		transform: scale(0.92);
-		background: rgb(0 0 0 / 0.06);
-	}
-	100% {
-		transform: scale(1);
-		background: transparent;
+	to {
+		opacity: 1;
+		transform: translateY(0);
 	}
 }
 
-.undo-press {
-	animation: undo-press 0.4s ease-out;
+.step-in {
+	animation: step-in 0.35s ease-out both;
+}
+
+@keyframes shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+
+.shimmer {
+	background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 35%, var(--foreground) 50%, var(--muted) 65%, var(--muted) 100%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: shimmer 1.6s linear infinite;
 }
 
 @keyframes draw-in {
@@ -86,8 +100,18 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 	.pulse-ring,
-	.undo-press,
+	.step-in,
+	.shimmer,
 	.draw-in {
 		animation: none;
+	}
+
+	.shimmer {
+		background: none;
+		color: var(--muted);
+	}
+
+	.pulse-ring {
+		opacity: 0;
 	}
 }
