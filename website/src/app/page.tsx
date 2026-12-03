@@ -4,6 +4,7 @@ import { ProblemSection } from "@/components/problem-section"
 import { HowItWorks } from "@/components/how-it-works"
 import { ContextSection } from "@/components/context-section"
 import { ReplaySection } from "@/components/replay-section"
+import { IntegrateSection } from "@/components/integrate-section"
 import { docsUrl, githubUrl } from "@/lib/site"
 
 export default function Home() {
@@ -65,6 +66,7 @@ export default function Home() {
 				<HowItWorks />
 				<ContextSection />
 				<ReplaySection />
+				<IntegrateSection />
 			</main>
 		</>
 	)

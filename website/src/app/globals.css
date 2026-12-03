@@ -36,6 +36,11 @@ body {
 	background-size: 18px 18px;
 }
 
+.code-dots {
+	background-image: radial-gradient(rgb(0 0 0 / 0.06) 1px, transparent 1px);
+	background-size: 14px 14px;
+}
+
 .hatch {
 	background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 7px);
 }
