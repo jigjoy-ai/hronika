@@ -6,7 +6,7 @@ import { ContextSection } from "@/components/context-section"
 import { ReplaySection } from "@/components/replay-section"
 import { IntegrateSection } from "@/components/integrate-section"
 import { Footer } from "@/components/footer"
-import { docsUrl } from "@/lib/site"
+import { appUrl, docsUrl } from "@/lib/site"
 
 export default function Home() {
 	return (
@@ -33,9 +33,7 @@ export default function Home() {
 
 					<div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
 						<a
-							href={`${docsUrl}/quickstart`}
-							target="_blank"
-							rel="noopener noreferrer"
+							href={appUrl}
 							className="rounded-full bg-accent px-6 py-3 text-sm font-medium text-white shadow-sm shadow-accent/30 transition-colors hover:bg-[#e84a12]"
 						>
 							Start for free

@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Copy } from "lucide-react"
 import { useState } from "react"
-import { docsUrl } from "@/lib/site"
+import { appUrl } from "@/lib/site"
 
 /* ------------------------------------------------------------------ */
 /* Code samples, pre-tokenized for highlighting                         */
@@ -142,9 +142,7 @@ export function IntegrateSection() {
 						</p>
 						<div className="mt-10">
 							<a
-								href={`${docsUrl}/quickstart`}
-								target="_blank"
-								rel="noopener noreferrer"
+								href={appUrl}
 								className="group inline-flex items-center gap-2 text-base font-medium text-accent transition-colors hover:text-[#e84a12]"
 							>
 								Add checkpoints to your agents
