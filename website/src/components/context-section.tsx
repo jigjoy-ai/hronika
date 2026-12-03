@@ -5,13 +5,13 @@ import { BrandLogo, type Brand } from "./brand-logos"
 import { useCountUp, useInView, useTicker } from "@/lib/use-animation"
 
 /* ------------------------------------------------------------------ */
-/* Data: one bug-fixing agent's context window                          */
+/* Data: one Claude agent's context window                             */
 /* ------------------------------------------------------------------ */
 
 type Kind = "system" | "tools" | "memory" | "file" | "chat" | "result" | "failed" | "summary"
-type Fate = "kept" | "summarized" | "dropped"
+type Fate = "summarized" | "dropped"
 
-type Block = { label: string; tokens: number; kind: Kind; fate: Fate; brand?: Brand; file?: boolean }
+type Block = { label: string; tokens: number; kind: Kind; brand?: Brand; file?: boolean }
 
 const kindStyle: Record<Kind, { box: string; text: string; name: string }> = {
 	system: { box: "bg-[#f3f3f5] border-[#e4e4e8]", text: "text-[#55555c]", name: "System" },
@@ -27,75 +27,99 @@ const kindStyle: Record<Kind, { box: string; text: string; name: string }> = {
 // columns of the context map, left to right
 const columns: Block[][] = [
 	[
-		{ label: "System prompt", tokens: 6.2, kind: "system", fate: "kept" },
-		{ label: "Tool definitions", tokens: 14.8, kind: "tools", fate: "kept" },
+		{ label: "System prompt", tokens: 6.2, kind: "system" },
+		{ label: "Tool definitions", tokens: 14.8, kind: "tools" },
 	],
 	[
-		{ label: "Project memory", tokens: 9.4, kind: "memory", fate: "kept" },
-		{ label: "Issue #128", tokens: 8.2, kind: "file", fate: "kept", brand: "github" },
+		{ label: "Project memory", tokens: 9.4, kind: "memory" },
+		{ label: "Issue #128", tokens: 8.2, kind: "file", brand: "github" },
 	],
 	[
-		{ label: "session.ts", tokens: 17.6, kind: "file", fate: "kept", file: true },
-		{ label: "login.ts", tokens: 23.8, kind: "file", fate: "kept", file: true },
+		{ label: "session.ts", tokens: 17.6, kind: "file", file: true },
+		{ label: "login.ts", tokens: 23.8, kind: "file", file: true },
 	],
 	[
-		{ label: "GPT review", tokens: 11.8, kind: "chat", fate: "kept", brand: "openai" },
-		{ label: "Chat", tokens: 42.9, kind: "chat", fate: "summarized", brand: "claude" },
+		{ label: "Diff · session.ts", tokens: 11.8, kind: "file", file: true },
+		{ label: "Chat", tokens: 42.9, kind: "chat", brand: "claude" },
 	],
 	[
-		{ label: "Test runs · 20×", tokens: 21.2, kind: "result", fate: "summarized", brand: "githubactions" },
-		{ label: "Patched the wrong file", tokens: 15.6, kind: "failed", fate: "dropped" },
+		{ label: "Test runs · 20×", tokens: 21.2, kind: "result", brand: "githubactions" },
+		{ label: "Patched the wrong file", tokens: 15.6, kind: "failed" },
 	],
-	[{ label: "Search results", tokens: 22.4, kind: "result", fate: "summarized" }],
+	[{ label: "Search results", tokens: 22.4, kind: "result" }],
 ]
-const summary: Block = { label: "Summary", tokens: 8.6, kind: "summary", fate: "kept" }
+const SUMMARY_COLUMN = 3
+
+// the compaction, one checkpoint per step
+const steps: { target: string; fate: Fate; done: string; doing: string; into?: number }[] = [
+	{ target: "Patched the wrong file", fate: "dropped", done: "Dropped the failed attempt", doing: "Dropping the failed attempt" },
+	{ target: "Test runs · 20×", fate: "summarized", done: "Summarized 20 test runs", doing: "Summarizing 20 test runs", into: 2.1 },
+	{ target: "Search results", fate: "summarized", done: "Summarized search results", doing: "Summarizing search results", into: 1.9 },
+	{ target: "Chat", fate: "summarized", done: "Summarized the chat", doing: "Summarizing the chat", into: 4.6 },
+]
+const stepOf = new Map(steps.map((s, i) => [s.target, i]))
 
 const LIMIT = 200
 const all = columns.flat()
-const sum = (bs: Block[]) => bs.reduce((n, b) => n + b.tokens, 0)
-const BEFORE = sum(all) // ≈ 194k
-const kept = all.filter((b) => b.fate === "kept")
-const summarized = all.filter((b) => b.fate === "summarized")
-const dropped = all.filter((b) => b.fate === "dropped")
-const AFTER = sum(kept) + summary.tokens // ≈ 100k
+const tokensOf = new Map(all.map((b) => [b.label, b.tokens]))
+const BEFORE = all.reduce((n, b) => n + b.tokens, 0) // ≈ 194k
 
 const k = (n: number) => (n >= 100 ? `${Math.round(n)}k` : `${n.toFixed(1)}k`)
+
+/* ------------------------------------------------------------------ */
+/* Timeline: t = 0 full, then per step: mark (odd t), apply (even t)   */
+/* ------------------------------------------------------------------ */
+
+const LAST = steps.length * 2
+
+function stateAt(t: number) {
+	const applied = Math.floor(t / 2)
+	const marking = t % 2 === 1 ? Math.floor(t / 2) : -1
+	const done = steps.slice(0, applied)
+	const removed = done.reduce((n, s) => n + (tokensOf.get(s.target) ?? 0), 0)
+	const summary = done.reduce((n, s) => n + (s.into ?? 0), 0)
+	return {
+		applied,
+		marking,
+		summary,
+		used: BEFORE - removed + summary,
+		summarizedCount: done.filter((s) => s.fate === "summarized").length,
+		droppedCount: done.filter((s) => s.fate === "dropped").length,
+	}
+}
 
 /* ------------------------------------------------------------------ */
 /* Pieces                                                              */
 /* ------------------------------------------------------------------ */
 
-const fateLabel: Record<Fate, string> = { kept: "kept", summarized: "summarize", dropped: "drop" }
-
-function Tile({ b, phase }: { b: Block; phase: number }) {
+function Tile({ b, t }: { b: Block; t: number }) {
 	const s = kindStyle[b.kind]
-	const marked = phase >= 1
-	const gone = phase >= 2 && b.fate !== "kept"
-	const grow = gone ? 0 : b.tokens
+	const step = stepOf.get(b.label)
+	const target = step === undefined ? undefined : steps[step]
+	const marked = step !== undefined && t >= step * 2 + 1
+	const gone = step !== undefined && t >= step * 2 + 2
 	return (
 		<div
 			className={`min-h-0 overflow-hidden transition-all duration-700 ease-in-out ${gone ? "opacity-0" : "opacity-100"}`}
-			style={{ flexGrow: grow, flexBasis: 0, padding: gone ? 0 : 3 }}
+			style={{ flexGrow: gone ? 0 : b.tokens, flexBasis: 0, padding: gone ? 0 : 3 }}
 		>
 			<div
 				className={`h-full rounded-md border px-2.5 py-2 transition-colors duration-500 ${s.box} ${
-					marked && b.fate === "summarized" ? "border-dashed !border-accent/70" : ""
-				} ${marked && b.fate === "dropped" ? "opacity-60" : ""}`}
+					marked && target?.fate === "summarized" ? "border-dashed !border-accent/70" : ""
+				} ${marked && target?.fate === "dropped" ? "opacity-60" : ""}`}
 			>
 				<div className={`flex min-w-0 items-center gap-1.5 text-[13px] font-medium ${s.text}`}>
 					{b.brand && <BrandLogo brand={b.brand} className="h-3.5 w-3.5 shrink-0" />}
 					{b.file && <FileCode2 aria-hidden className="h-3.5 w-3.5 shrink-0" />}
-					<span className={`truncate ${marked && b.fate === "dropped" ? "line-through" : ""}`}>{b.label}</span>
+					<span className={`truncate ${marked && target?.fate === "dropped" ? "line-through" : ""}`}>{b.label}</span>
 				</div>
 				<div className="mt-0.5 truncate text-[11px] text-foreground/45">
 					{k(b.tokens)} ·{" "}
 					<span
 						key={marked ? "m" : "u"}
-						className={`step-in ${
-							!marked ? "" : b.fate === "kept" ? "text-foreground/60" : b.fate === "summarized" ? "text-accent" : "text-red-500"
-						}`}
+						className={`step-in ${!marked ? "" : target?.fate === "summarized" ? "text-accent" : "text-red-500"}`}
 					>
-						{marked ? fateLabel[b.fate] : s.name}
+						{marked ? (target?.fate === "dropped" ? "drop" : "summarize") : s.name}
 					</span>
 				</div>
 			</div>
@@ -103,23 +127,52 @@ function Tile({ b, phase }: { b: Block; phase: number }) {
 	)
 }
 
-function SummaryTile({ phase }: { phase: number }) {
-	const shown = phase >= 2
+function SummaryTile({ tokens, parts }: { tokens: number; parts: number }) {
+	const shown = tokens > 0
 	const s = kindStyle.summary
 	return (
 		<div
 			className={`min-h-0 overflow-hidden transition-all duration-700 ease-in-out ${shown ? "opacity-100" : "opacity-0"}`}
-			style={{ flexGrow: shown ? summary.tokens : 0, flexBasis: 0, padding: shown ? 3 : 0 }}
+			style={{ flexGrow: tokens, flexBasis: 0, padding: shown ? 3 : 0 }}
 		>
 			<div className={`h-full rounded-md border px-2.5 py-2 ${s.box}`}>
 				<div className={`flex items-center gap-1.5 text-[13px] font-medium ${s.text}`}>
 					<span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
 					<span className="truncate">Summary</span>
 				</div>
-				<div className="mt-0.5 truncate text-[11px] text-foreground/45">
-					{k(summary.tokens)} · from {summarized.length}
+				<div className="mt-0.5 truncate text-[11px] text-foreground/45 tabular-nums">
+					{k(tokens)} · from {parts}
 				</div>
 			</div>
+		</div>
+	)
+}
+
+/** Checkpoint #1 is the full context; each compaction step saves the next one. */
+function CheckpointIndicator({ current }: { current: number }) {
+	return (
+		<div className="flex items-center gap-2.5">
+			<div className="flex items-center" aria-hidden>
+				{Array.from({ length: steps.length + 1 }, (_, i) => (
+					<div key={i} className="flex items-center">
+						{i > 0 && (
+							<span className={`h-px w-3.5 transition-colors duration-500 ${i <= current ? "bg-foreground/60" : "bg-line"}`} />
+						)}
+						<span
+							className={`rounded-full border transition-all duration-500 ${
+								i === current
+									? "h-3 w-3 border-accent bg-accent ring-[3px] ring-accent/15"
+									: i < current
+										? "h-2 w-2 border-foreground/60 bg-foreground/60"
+										: "h-2 w-2 border-line bg-white"
+							}`}
+						/>
+					</div>
+				))}
+			</div>
+			<span className="font-mono text-xs text-muted tabular-nums">
+				checkpoint <span className="text-foreground">#{current + 1}</span>
+			</span>
 		</div>
 	)
 }
@@ -129,19 +182,29 @@ function SummaryTile({ phase }: { phase: number }) {
 /* ------------------------------------------------------------------ */
 
 function ContextWindow({ active }: { active: boolean }) {
-	// 0 full · 1 marked · 2 compacted · (hold)
-	const phase = useTicker(2, 2200, active, 2)
-	const after = phase >= 2
-	const used = useCountUp(after ? AFTER : BEFORE, 1100)
+	const t = useTicker(LAST, 1500, active, 3)
+	const st = stateAt(t)
+	const used = useCountUp(st.used, 900)
 	const pct = Math.round((used / LIMIT) * 100)
+	const free = LIMIT - st.used
 
-	const colGrow = (bs: Block[]) => sum(bs.filter((b) => !after || b.fate === "kept"))
-	const free = LIMIT - (after ? AFTER : BEFORE)
+	const colGrow = (col: Block[], i: number) =>
+		col.reduce((n, b) => {
+			const step = stepOf.get(b.label)
+			return n + (step !== undefined && t >= step * 2 + 2 ? 0 : b.tokens)
+		}, 0) + (i === SUMMARY_COLUMN ? st.summary : 0)
+
+	const status =
+		st.marking >= 0
+			? { text: steps[st.marking].doing, muted: true }
+			: st.applied > 0
+				? { text: steps[st.applied - 1].done, muted: false }
+				: { text: "Context almost full", muted: false }
 
 	return (
 		<div className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_60px_-20px_rgba(0,0,0,0.18)]">
 			<div className="overflow-x-auto">
-				<div className="min-w-[760px]">
+				<div className="min-w-[820px]">
 					{/* header */}
 					<div className="flex items-center gap-3 border-b border-line px-5 py-3">
 						<LayoutPanelLeft aria-hidden className="h-4 w-4 text-accent" />
@@ -152,15 +215,14 @@ function ContextWindow({ active }: { active: boolean }) {
 							<span className="rounded bg-black/[0.05] px-1.5 font-mono text-[10px] text-muted">200k</span>
 						</span>
 
-						<div className="ml-auto flex items-center gap-3">
-							<div className="relative flex rounded-lg bg-black/[0.04] p-0.5 text-xs">
-								<span
-									className="absolute bottom-0.5 top-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-500"
-									style={{ transform: after ? "translateX(100%)" : "translateX(0)" }}
-								/>
-								<span className={`relative w-14 py-1 text-center ${after ? "text-muted" : "text-foreground"}`}>Before</span>
-								<span className={`relative w-14 py-1 text-center ${after ? "text-foreground" : "text-muted"}`}>After</span>
-							</div>
+						<div className="ml-auto flex items-center gap-4">
+							<span
+								key={status.text}
+								className={`step-in hidden text-xs md:inline ${status.muted ? "text-muted" : "text-foreground/80"}`}
+							>
+								{status.text}
+							</span>
+							<CheckpointIndicator current={st.applied} />
 							<span className="font-mono text-xs tabular-nums">
 								{k(used)} <span className="text-muted">/ {LIMIT}k</span>
 							</span>
@@ -176,21 +238,18 @@ function ContextWindow({ active }: { active: boolean }) {
 
 					{/* map */}
 					<div className="flex h-[320px] p-3">
-						{columns.map((col, i) => {
-							const g = colGrow(col) + (i === 3 && after ? summary.tokens : 0)
-							return (
-								<div
-									key={i}
-									className="flex min-w-0 flex-col transition-all duration-700 ease-in-out"
-									style={{ flexGrow: g, flexBasis: 0 }}
-								>
-									{col.map((b) => (
-										<Tile key={b.label} b={b} phase={phase} />
-									))}
-									{i === 3 && <SummaryTile phase={phase} />}
-								</div>
-							)
-						})}
+						{columns.map((col, i) => (
+							<div
+								key={i}
+								className="flex min-w-0 flex-col transition-all duration-700 ease-in-out"
+								style={{ flexGrow: colGrow(col, i), flexBasis: 0 }}
+							>
+								{col.map((b) => (
+									<Tile key={b.label} b={b} t={t} />
+								))}
+								{i === SUMMARY_COLUMN && <SummaryTile tokens={st.summary} parts={st.summarizedCount} />}
+							</div>
+						))}
 						{/* free space */}
 						<div className="min-w-0 transition-all duration-700 ease-in-out" style={{ flexGrow: free, flexBasis: 0, padding: 3 }}>
 							<div className="hatch h-full rounded-md border border-dashed border-line px-2.5 py-2">
@@ -203,16 +262,13 @@ function ContextWindow({ active }: { active: boolean }) {
 					{/* footer */}
 					<div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-5 py-3 text-xs text-muted">
 						<span className="font-mono text-foreground tabular-nums">
-							{k(BEFORE)} → {k(AFTER)}
+							{k(BEFORE)} → {k(used)}
 						</span>
-						<span className={`transition-colors duration-500 ${phase >= 1 ? "text-foreground/70" : ""}`}>
-							{kept.length} kept · {k(sum(kept))}
+						<span className={`transition-colors duration-500 ${st.summarizedCount ? "text-accent" : ""}`}>
+							{st.summarizedCount} summarized
 						</span>
-						<span className={`transition-colors duration-500 ${phase >= 1 ? "text-accent" : ""}`}>
-							{summarized.length} summarized · {k(sum(summarized))} into {k(summary.tokens)}
-						</span>
-						<span className={`transition-colors duration-500 ${phase >= 1 ? "text-red-500" : ""}`}>
-							{dropped.length} dropped · {k(sum(dropped))}
+						<span className={`transition-colors duration-500 ${st.droppedCount ? "text-red-500" : ""}`}>
+							{st.droppedCount} dropped
 						</span>
 						<span className="ml-auto flex items-center gap-1.5 text-foreground/70">
 							<span className="h-1.5 w-1.5 rounded-full bg-accent" />
