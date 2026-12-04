@@ -29,6 +29,8 @@ export function Header() {
 					</a>
 					<a
 						href={appUrl}
+						target="_blank"
+						rel="noopener noreferrer"
 						className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#e84a12]"
 					>
 						Start for free
