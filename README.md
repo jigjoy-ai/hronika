@@ -8,14 +8,15 @@ Hronika saves each inference and tool call in an agent loop as a checkpoint, and
 
 ```bash
 npm install hronika
-export HRONIKA_API=https://your-hronika-api.example.com
+export HRONIKA_API=https://api.hronika.io
+export HRONIKA_API_KEY=hk_...
 ```
 
 ```ts
 import { createHronika } from "hronika"
 
 const hronika = createHronika()
-const { loopId } = await hronika.init()
+const { loopId } = await hronika.init({ agentId: "support-bot" })
 
 await hronika.save({
   loopId,

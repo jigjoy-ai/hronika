@@ -23,8 +23,11 @@ export type Loop = {
 	loopId: string
 }
 
-export type CreateHronikaOptions = {
-	fetch?: typeof fetch
+export type InitInput = {
+	/** Names the agent running the loop. Required: every loop belongs to an agent. */
+	agentId: string
+	/** The project the loop is saved in. Defaults to the default project. */
+	projectId?: string
 }
 
 export class HronikaError extends Error {
@@ -37,21 +40,23 @@ export class HronikaError extends Error {
 	}
 }
 
-export function createHronika(options: CreateHronikaOptions = {}) {
+/** Reads the API URL from HRONIKA_API and the key from HRONIKA_API_KEY. */
+export function createHronika() {
 	const baseUrl = process.env.HRONIKA_API
 	if (!baseUrl) {
 		throw new Error("HRONIKA_API is not set")
 	}
 
 	const root = baseUrl.replace(/\/$/, "")
-	const fetchImpl = options.fetch ?? fetch
+	const apiKey = process.env.HRONIKA_API_KEY
 
 	async function request<T>(path: string, init?: RequestInit): Promise<T> {
-		const response = await fetchImpl(`${root}${path}`, {
+		const response = await fetch(`${root}${path}`, {
 			...init,
 			headers: {
 				accept: "application/json",
 				...(init?.body ? { "content-type": "application/json" } : {}),
+				...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
 			},
 		})
 
@@ -64,8 +69,8 @@ export function createHronika(options: CreateHronikaOptions = {}) {
 	}
 
 	return {
-		init(): Promise<Loop> {
-			return request("/loops", { method: "POST" })
+		init(input: InitInput): Promise<Loop> {
+			return request("/loops", { method: "POST", body: JSON.stringify(input) })
 		},
 
 		save(input: CheckpointInput): Promise<Checkpoint> {
