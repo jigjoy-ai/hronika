@@ -1,7 +1,16 @@
 {
 	"name": "hronika",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Version control for AI agents.",
+	"main": "dist/index.js",
+	"module": "dist/index.mjs",
+	"types": "dist/index.d.ts",
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/jigjoy-ai/hronika.git",
@@ -11,37 +20,20 @@
 	"bugs": {
 		"url": "https://github.com/jigjoy-ai/hronika/issues"
 	},
-	"type": "module",
-	"main": "./dist/index.cjs",
-	"module": "./dist/index.js",
-	"types": "./dist/index.d.ts",
-	"exports": {
-		".": {
-			"import": {
-				"types": "./dist/index.d.ts",
-				"default": "./dist/index.js"
-			},
-			"require": {
-				"types": "./dist/index.d.cts",
-				"default": "./dist/index.cjs"
-			}
-		}
-	},
-	"files": [
-		"dist"
-	],
 	"scripts": {
 		"build": "tsup",
 		"dev": "tsup --watch",
-		"prepublishOnly": "npm run build"
-	},
-	"engines": {
-		"node": ">=18"
+		"prepublishOnly": "npm run build",
+		"format": "prettier --write \"src/**/*.{ts,tsx}\""
 	},
 	"license": "MIT",
+	"engines": {
+		"node": ">=20"
+	},
 	"devDependencies": {
-		"@types/node": "^26.6.11",
-		"tsup": "^8.5.1",
+		"@types/node": "^24.3.0",
+		"prettier": "^3.7.4",
+		"tsup": "^8.0.2",
 		"typescript": "^5.9.3"
 	}
 }

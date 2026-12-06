@@ -1,6 +1,6 @@
 # Hronika
 
-Version control for AI agents. Hronika persists each inference and tool call in a loop, and lets you return that loop to a past checkpoint.
+Version control for AI agents. Save each inference and tool call, then move an agent back and forward through those checkpoints.
 
 ## Install
 
@@ -8,48 +8,57 @@ Version control for AI agents. Hronika persists each inference and tool call in 
 npm install hronika
 ```
 
-Set `HRONIKA_API` to the Hronika API URL and `HRONIKA_API_KEY` to an API key from the console. `createHronika()` reads both from the environment and sends the key as a Bearer token.
+Node.js 20 or newer.
+
+## Quick start
+
+Create an API key in the Hronika console, then:
 
 ```bash
-export HRONIKA_API=https://api.hronika.io
-export HRONIKA_API_KEY=hk_...
+export HRONIKA_API_KEY=sk-your-key
 ```
 
-## Usage
+`createHronika()` reads `HRONIKA_API`. It throws `HRONIKA_API is not set` when that variable is missing.
 
-```ts
+```typescript
 import { createHronika } from "hronika"
 
 const hronika = createHronika()
-const { loopId } = await hronika.init({ agentId: "support-bot" })
 
-await hronika.save({
-  loopId,
-  type: "inference_request",
-  parameters: {
-    model: "claude-opus-5-5",
-    max_tokens: 1024,
-    messages: [
-      { role: "user", content: "What is the capital of France?" },
-    ],
-  },
+await hronika.save(agentId, {
+	type: "inference_request",
+	parameters: {
+		model: "gpt-4o",
+		prompt: "Hello, how are you?",
+	},
 })
 
-await hronika.save({
-  loopId,
-  type: "inference_result",
-  result: { content: [{ type: "text", text: "Paris." }] },
-})
-
-await hronika.undo(loopId) // back to the inference request
-await hronika.redo(loopId) // forward to the result
+await hronika.undo(agentId)
+await hronika.redo(agentId)
 ```
 
-`init` starts a loop for an agent. `agentId` is required; pass `projectId` to save the loop in a project other than the default one.
+`agentId` is an agent that already belongs to one of your projects. `createProject` creates the project. The API does not create agents yet, so `save` appends a checkpoint to an existing agent.
 
-A checkpoint is one of `inference_request`, `tool_call_request`, `inference_result`, or `tool_call_result`. Requests store `parameters`. Results store `result`.
+The SDK sends the key in the `x-api-key` header. You can also pass `{ apiKey, endpoint }` to the constructor.
 
-Failed requests throw a `HronikaError` with the HTTP `status` and the API's error message.
+A checkpoint is one of `inference_request`, `tool_call_request`, `inference_result`, or `tool_call_result`. Requests store `parameters`. Results store `result`. The SDK sets `id` when you leave it out.
+
+Failed requests throw a `HronikaError` with the HTTP status and the API error message.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `createProject(name)` | Creates a project |
+| `listProjects()` | Lists your projects |
+| `listAgents(projectId)` | Lists agents in a project |
+| `getAgent(agentId)` | Returns an agent and its checkpoints |
+| `deleteAgent(agentId)` | Deletes an agent and its checkpoints |
+| `save(agentId, checkpoint)` | Appends a checkpoint |
+| `current(agentId)` | Returns the checkpoint at the cursor |
+| `get(agentId, checkpointId)` | Returns one checkpoint |
+| `undo(agentId)` | Moves the cursor back |
+| `redo(agentId)` | Moves the cursor forward |
 
 ## License
 
