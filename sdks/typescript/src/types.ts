@@ -33,11 +33,13 @@ export type Checkpoint =
 export type CheckpointInput =
 	| {
 			id?: string
+			agentId: string
 			type: "inference_request" | "tool_call_request"
 			parameters?: unknown
 	  }
 	| {
 			id?: string
+			agentId: string
 			type: "inference_result" | "tool_call_result"
 			result?: unknown
 	  }

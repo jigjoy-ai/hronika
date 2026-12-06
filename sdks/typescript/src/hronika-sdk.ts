@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { HronikaError } from "./errors"
-import type { Agent, AgentSummary, Checkpoint, CheckpointInput, HronikaSDKOptions, Project } from "./types"
+import type { Agent, AgentSummary, Checkpoint, HronikaSDKOptions, Project, CheckpointInput } from "./types"
 
 const DEFAULT_ENDPOINT = "https://api.hronika.io"
 
@@ -70,11 +70,12 @@ export class HronikaSDK {
 		return this.request(`/checkpoints/agents/${encodeURIComponent(agentId)}`, { method: "DELETE" })
 	}
 
-	save(agentId: string, input: CheckpointInput): Promise<Checkpoint> {
-		const checkpoint = { ...input, id: input.id ?? randomUUID() }
+	save(input: CheckpointInput): Promise<Checkpoint> {
+		const { agentId, ...checkpoint } = input
+		const body = { ...checkpoint, id: checkpoint.id ?? randomUUID() }
 		return this.request(`/checkpoints/agents/${encodeURIComponent(agentId)}/checkpoints`, {
 			method: "POST",
-			body: JSON.stringify(checkpoint),
+			body: JSON.stringify(body),
 		})
 	}
 

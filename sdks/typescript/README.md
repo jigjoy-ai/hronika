@@ -25,7 +25,8 @@ import { createHronika } from "hronika"
 
 const hronika = createHronika()
 
-await hronika.save(agentId, {
+await hronika.save({
+	agentId: "checkout-agent",
 	type: "inference_request",
 	parameters: {
 		model: "gpt-4o",
@@ -33,11 +34,11 @@ await hronika.save(agentId, {
 	},
 })
 
-await hronika.undo(agentId)
-await hronika.redo(agentId)
+await hronika.undo("checkout-agent")
+await hronika.redo("checkout-agent")
 ```
 
-`agentId` is an agent that already belongs to one of your projects. `createProject` creates the project. The API does not create agents yet, so `save` appends a checkpoint to an existing agent.
+`save` appends the checkpoint to that agent. When the agent does not exist yet, the API creates it in your oldest project, or in a project named `default` when you have none.
 
 The SDK sends the key in the `x-api-key` header. You can also pass `{ apiKey, endpoint }` to the constructor.
 
@@ -54,7 +55,7 @@ Failed requests throw a `HronikaError` with the HTTP status and the API error me
 | `listAgents(projectId)` | Lists agents in a project |
 | `getAgent(agentId)` | Returns an agent and its checkpoints |
 | `deleteAgent(agentId)` | Deletes an agent and its checkpoints |
-| `save(agentId, checkpoint)` | Appends a checkpoint |
+| `save({ agentId, ...checkpoint })` | Appends a checkpoint, creating the agent when it is missing |
 | `current(agentId)` | Returns the checkpoint at the cursor |
 | `get(agentId, checkpointId)` | Returns one checkpoint |
 | `undo(agentId)` | Moves the cursor back |
