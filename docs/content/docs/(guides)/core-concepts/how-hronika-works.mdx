@@ -37,11 +37,8 @@ Loops and checkpoints are stored by the Hronika API. Every call is a plain HTTP 
 ```ts tab="TypeScript" tab-group="lang"
 import { createHronika } from "hronika"
 
-// Reads the API URL from the HRONIKA_API environment variable.
+// Reads the API URL from HRONIKA_API and the API key from HRONIKA_API_KEY.
 const hronika = createHronika()
-
-// Optional: pass your own fetch, for example in tests.
-const testClient = createHronika({ fetch: myFetch })
 ```
 
 ```bash tab="cURL" tab-group="lang"

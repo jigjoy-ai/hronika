@@ -4,10 +4,10 @@ description: Start a new agent loop.
 icon: Plus
 ---
 
-Create one loop per run of your agent. The response contains the `loopId` that every other call needs.
+Create one loop per run of your agent. `agentId` names the agent and is required; `projectId` is optional and defaults to the default project. The response contains the `loopId` that every other call needs.
 
 ```ts tab="TypeScript" tab-group="lang"
-const { loopId } = await hronika.init()
+const { loopId } = await hronika.init({ agentId: "support-bot" })
 ```
 
 ```bash tab="cURL" tab-group="lang"
