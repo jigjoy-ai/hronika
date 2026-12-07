@@ -4,7 +4,7 @@ description: Record each inference and tool call of an agent.
 icon: Bookmark
 ---
 
-Saving adds a checkpoint to the end of the agent and moves the cursor to it. Requests store `parameters`, results store `result`. Both accept any JSON value. Pass `agentId` on every call. The first save creates the agent when it does not exist yet.
+Saving adds a checkpoint to the end of the agent and moves the cursor to it. Requests store `parameters`, results store `result`. Both accept any JSON value. Pass `agentId` on every call. The first save creates the agent in `HRONIKA_PROJECT_ID` when it does not exist yet. The TypeScript SDK sends that id. In cURL, send it as `projectId`.
 
 ## Inference
 
@@ -39,6 +39,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "projectId": "your-project-id",
     "type": "inference_request",
     "parameters": {
       "model": "claude-opus-5-5",
@@ -73,6 +75,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+    "projectId": "your-project-id",
     "type": "tool_call_request",
     "parameters": { "name": "get_weather", "input": { "city": "San Francisco" } }
   }'
@@ -80,7 +84,7 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
 curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
-  -d '{ "type": "tool_call_result", "result": { "temp": 17, "sky": "foggy" } }'
+  -d '{ "id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8", "projectId": "your-project-id", "type": "tool_call_result", "result": { "temp": 17, "sky": "foggy" } }'
 ```
 
 **Response**: the saved checkpoint.

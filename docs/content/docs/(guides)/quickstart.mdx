@@ -8,7 +8,7 @@ In a few minutes you will save an inference request and its result as checkpoint
 
 ## Prerequisites
 
-- An API key from the [Hronika platform](https://app.hronika.io)
+- An API key and a project from the [Hronika platform](https://app.hronika.io). Get started creates both.
 - Node.js 20+ for TypeScript, or cURL
 
 ## Record your first checkpoints
@@ -33,16 +33,18 @@ npm install hronika
 
 <Step>
 
-### Set your API key
+### Add a .env file
 
-The client calls `https://api.hronika.io`. You only set an API key.
+The client calls `https://api.hronika.io`. Put the key and the project id from Get started in `.env`. The TypeScript SDK reads that file. cURL does not: send the key in the header and the project id as `projectId`.
 
 ```bash tab="TypeScript" tab-group="lang"
-export HRONIKA_API_KEY=sk-your-key
+HRONIKA_API_KEY=sk-your-key
+HRONIKA_PROJECT_ID=your-project-id
 ```
 
 ```bash tab="cURL" tab-group="lang"
-export HRONIKA_API_KEY=sk-your-key
+HRONIKA_API_KEY=sk-your-key
+HRONIKA_PROJECT_ID=your-project-id
 ```
 
 </Step>
@@ -51,7 +53,7 @@ export HRONIKA_API_KEY=sk-your-key
 
 ### Save checkpoints
 
-Save what you sent to the model, then what came back. `agentId` names the agent. The first save creates it when it does not exist yet.
+Save what you sent to the model, then what came back. `agentId` names the agent. The first save creates it in `HRONIKA_PROJECT_ID` when it does not exist yet. In cURL, send that id as `projectId`.
 
 ```ts tab="TypeScript" tab-group="lang"
 import { createHronika } from "hronika"
@@ -82,6 +84,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "projectId": "your-project-id",
     "type": "inference_request",
     "parameters": {
       "model": "claude-opus-5-5",
@@ -96,6 +100,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "projectId": "your-project-id",
     "type": "inference_result",
     "result": { "content": [{ "type": "text", "text": "Paris." }] }
   }'

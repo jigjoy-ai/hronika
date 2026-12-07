@@ -30,14 +30,14 @@ const typescript: Tok[][] = [
 ]
 
 const rest: Tok[][] = [
-	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/checkpoints/agents/support-bot/checkpoints \\"]],
+	[["curl", fn], [" -X POST ", mute], ["https://api.hronika.io", acc], ["/checkpoints/agents/support-bot/checkpoints \\"]],
 	[["  -H ", mute], ['"Content-Type: application/json"', str], [" \\"]],
 	[["  -d ", mute], ["'{", str]],
 	[['    "type": "inference_request",', str]],
 	[['    "parameters": { "model": "claude-opus-5-5", ... }', str]],
 	[["  }'", str]],
 	[],
-	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/checkpoints/agents/support-bot/undo"]],
+	[["curl", fn], [" -X POST ", mute], ["https://api.hronika.io", acc], ["/checkpoints/agents/support-bot/undo"]],
 ]
 
 const samples = { TypeScript: typescript, REST: rest } as const

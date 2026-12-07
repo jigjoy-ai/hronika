@@ -1,6 +1,7 @@
 export type HronikaSDKOptions = {
 	apiKey?: string
 	endpoint?: string
+	projectId?: string
 }
 
 export type Project = {

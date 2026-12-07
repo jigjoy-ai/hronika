@@ -1,29 +1,69 @@
 import { randomUUID } from "node:crypto"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { HronikaError } from "./errors"
 import type { Agent, AgentSummary, Checkpoint, HronikaSDKOptions, Project, CheckpointInput } from "./types"
 
 const DEFAULT_ENDPOINT = "https://api.hronika.io"
 
 function readEnv(name: string): string | undefined {
-	return (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name]
+	const fromProcess = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name]
+	if (fromProcess) return fromProcess
+	return readDotEnv()[name]
+}
+
+let dotEnv: Record<string, string> | undefined
+
+function readDotEnv(): Record<string, string> {
+	if (dotEnv) return dotEnv
+	dotEnv = {}
+	try {
+		const text = readFileSync(join(process.cwd(), ".env"), "utf8")
+		for (const line of text.split("\n")) {
+			const trimmed = line.trim()
+			if (!trimmed || trimmed.startsWith("#")) continue
+			const eq = trimmed.indexOf("=")
+			if (eq <= 0) continue
+			const key = trimmed.slice(0, eq).trim().replace(/^export\s+/, "")
+			let value = trimmed.slice(eq + 1).trim()
+			if (
+				(value.startsWith('"') && value.endsWith('"')) ||
+				(value.startsWith("'") && value.endsWith("'"))
+			) {
+				value = value.slice(1, -1)
+			}
+			dotEnv[key] = value
+		}
+	} catch {
+		// No .env file. The process environment is enough.
+	}
+	return dotEnv
 }
 
 export class HronikaSDK {
 	private readonly endpoint: string
 	private readonly apiKey: string
+	private readonly projectId: string
 
 	constructor(options: HronikaSDKOptions = {}) {
 		const endpoint = options.endpoint ?? readEnv("HRONIKA_API") ?? DEFAULT_ENDPOINT
 		const apiKey = options.apiKey ?? readEnv("HRONIKA_API_KEY")
+		const projectId = options.projectId ?? readEnv("HRONIKA_PROJECT_ID")
 
 		if (!apiKey) {
 			throw new Error(
 				"Missing HRONIKA_API_KEY. Set it in your environment or pass { apiKey } to the constructor.",
 			)
 		}
+		if (!projectId) {
+			throw new Error(
+				"Missing HRONIKA_PROJECT_ID. Set it in your environment or pass { projectId } to the constructor.",
+			)
+		}
 
 		this.endpoint = endpoint.replace(/\/+$/, "")
 		this.apiKey = apiKey
+		this.projectId = projectId
 	}
 
 	private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -72,7 +112,7 @@ export class HronikaSDK {
 
 	save(input: CheckpointInput): Promise<Checkpoint> {
 		const { agentId, ...checkpoint } = input
-		const body = { ...checkpoint, id: checkpoint.id ?? randomUUID() }
+		const body = { ...checkpoint, id: checkpoint.id ?? randomUUID(), projectId: this.projectId }
 		return this.request(`/checkpoints/agents/${encodeURIComponent(agentId)}/checkpoints`, {
 			method: "POST",
 			body: JSON.stringify(body),

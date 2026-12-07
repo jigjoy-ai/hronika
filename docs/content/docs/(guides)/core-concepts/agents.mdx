@@ -4,7 +4,7 @@ description: Checkpoints belong to an agent you name.
 icon: Bot
 ---
 
-You choose the agentId. Save, undo, redo and the other calls take that id. There is no separate create call. The first save creates the agent when it does not exist yet, in your oldest project, or in a project named default when you have none.
+You choose the agentId. Save, undo, redo and the other calls take that id. There is no separate create call. The first save creates the agent when it does not exist yet, in the project from `HRONIKA_PROJECT_ID`. In cURL, send that id as `projectId`.
 
 ```ts tab="TypeScript" tab-group="lang"
 await hronika.save({
@@ -22,6 +22,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "projectId": "your-project-id",
     "type": "inference_request",
     "parameters": {
       "model": "claude-opus-5-5",

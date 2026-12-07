@@ -11,8 +11,8 @@ _openapi:
     headings: []
     contents:
       - content: Appends a checkpoint to the agent and moves the cursor to it. The first
-          save creates the agent when it does not exist yet, in your oldest
-          project, or in a project named `default` when you have none. Requests
+          save creates the agent when it does not exist yet, in `projectId`. The
+          TypeScript SDK sends `HRONIKA_PROJECT_ID`. Requests
           (`inference_request`, `tool_call_request`) store `parameters`. Results
           (`inference_result`, `tool_call_result`) store `result`.
 ---

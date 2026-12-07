@@ -128,8 +128,8 @@ paths:
       summary: Save Checkpoint
       description: >-
         Appends a checkpoint to the agent and moves the cursor to it.
-        The first save creates the agent when it does not exist yet, in your
-        oldest project, or in a project named `default` when you have none.
+        The first save creates the agent when it does not exist yet, in
+        `projectId`. The TypeScript SDK sends `HRONIKA_PROJECT_ID`.
         Requests (`inference_request`, `tool_call_request`) store `parameters`.
         Results (`inference_result`, `tool_call_result`) store `result`.
       parameters:
@@ -144,6 +144,7 @@ paths:
               inferenceRequest:
                 summary: Inference request
                 value:
+                  projectId: your-project-id
                   type: inference_request
                   parameters:
                     model: claude-opus-5-5
@@ -154,6 +155,7 @@ paths:
               inferenceResult:
                 summary: Inference result
                 value:
+                  projectId: your-project-id
                   type: inference_result
                   result:
                     content:
@@ -162,6 +164,7 @@ paths:
               toolCallRequest:
                 summary: Tool call request
                 value:
+                  projectId: your-project-id
                   type: tool_call_request
                   parameters:
                     name: get_weather
@@ -170,6 +173,7 @@ paths:
               toolCallResult:
                 summary: Tool call result
                 value:
+                  projectId: your-project-id
                   type: tool_call_result
                   result:
                     temp: 17
@@ -385,6 +389,9 @@ components:
         id:
           type: string
           description: Id of the checkpoint. The TypeScript SDK sets one when you leave it out.
+        projectId:
+          type: string
+          description: Project a new agent is created in. The TypeScript SDK sends `HRONIKA_PROJECT_ID`. Ignored once the agent exists.
         type:
           type: string
           enum: [inference_request, tool_call_request]
@@ -399,6 +406,9 @@ components:
         id:
           type: string
           description: Id of the checkpoint. The TypeScript SDK sets one when you leave it out.
+        projectId:
+          type: string
+          description: Project a new agent is created in. The TypeScript SDK sends `HRONIKA_PROJECT_ID`. Ignored once the agent exists.
         type:
           type: string
           enum: [inference_result, tool_call_result]

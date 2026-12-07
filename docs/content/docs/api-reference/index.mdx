@@ -13,7 +13,7 @@ Every Hronika feature is a plain HTTP request with JSON bodies, so you can use i
 
 ## Quick start
 
-Two requests record a step and take it back. `support-bot` is the agent id. The first save creates the agent when it does not exist yet.
+Two requests record a step and take it back. `support-bot` is the agent id. The first save creates the agent in `projectId` when it does not exist yet.
 
 <Steps>
 
@@ -26,6 +26,8 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
   -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "projectId": "your-project-id",
     "type": "inference_request",
     "parameters": {
       "model": "claude-opus-5-5",

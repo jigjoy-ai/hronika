@@ -22,11 +22,14 @@ Node.js 20 or newer.
 
 ## Quick start
 
-Create an API key in the [Hronika platform](https://app.hronika.io), then:
+In the [Hronika platform](https://app.hronika.io), create an API key and a project. Save both in `.env`:
 
 ```bash
-export HRONIKA_API_KEY=sk-your-key
+HRONIKA_API_KEY=sk-your-key
+HRONIKA_PROJECT_ID=your-project-id
 ```
+
+`createHronika()` reads that file. The first save creates the agent in that project.
 
 TypeScript Example
 

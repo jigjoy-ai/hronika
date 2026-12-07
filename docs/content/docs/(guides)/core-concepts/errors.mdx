@@ -32,4 +32,4 @@ curl -i -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
 | `No checkpoint to redo`     | 404    | Redo on the last checkpoint.                 |
 | `No checkpoint to get`      | 404    | Current checkpoint before anything is saved. |
 
-In TypeScript, `createHronika()` throws when `HRONIKA_API_KEY` is missing. Set it in the environment or pass `{ apiKey }` to the constructor.
+In TypeScript, `createHronika()` throws when `HRONIKA_API_KEY` or `HRONIKA_PROJECT_ID` is missing. It reads both from the environment or from a `.env` file in the working directory. Pass `{ apiKey, projectId }` to the constructor to set either one there.
