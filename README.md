@@ -4,56 +4,66 @@
 
 <h2 align="center">Version control for AI agents.</h2>
 
-Hronika saves each inference and tool call in an agent loop as a checkpoint, and lets you move the loop back to an earlier checkpoint, or forward again.
+Save each step of an agent loop, then move back and forward through it.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [TypeScript SDK](#typescript-sdk)
+- [API reference](#api-reference)
+
+## Install
 
 ```bash
 npm install hronika
-export HRONIKA_API=https://api.hronika.io
-export HRONIKA_API_KEY=hk_...
 ```
 
-```ts
-import { createHronika } from "hronika"
+Node.js 20 or newer.
 
-const hronika = createHronika()
-const { loopId } = await hronika.init({ agentId: "support-bot" })
+## Quick start
+
+Create an API key in the Hronika console, then:
+
+```bash
+export HRONIKA_API_KEY=sk-your-key
+```
+
+TypeScript Example
+
+```ts
+import { createHronika } from "hronika";
+
+const hronika = createHronika();
 
 await hronika.save({
-  loopId,
+  agentId: "super-bot",
   type: "inference_request",
   parameters: {
     model: "claude-opus-5-5",
     max_tokens: 1024,
-    messages: [
-      { role: "user", content: "What is the capital of France?" },
-    ],
+    messages: [{ role: "user", content: "What is the capital of France?" }],
   },
-})
+});
 
 await hronika.save({
-  loopId,
+  agentId: "super-bot",
   type: "inference_result",
   result: { content: [{ type: "text", text: "Paris." }] },
-})
+});
 
-await hronika.undo(loopId) // back to the inference request
-await hronika.redo(loopId) // forward to the result
+await hronika.undo("super-bot");
+await hronika.redo("super-bot");
 ```
 
-## Repository
+## TypeScript SDK
 
-| Folder             | What                                               | Run                                     |
-| ------------------ | -------------------------------------------------- | --------------------------------------- |
-| `sdks/typescript/` | TypeScript SDK, published to npm as `hronika`      | `cd sdks/typescript && npm run build`   |
-| `docs/`            | Documentation (Fumadocs)                           | `cd docs && npm run dev` → :4001        |
-| `website/`         | Website (Next.js + Tailwind)                       | `cd website && npm run dev` → :4000     |
-| `brand/`           | Logos, icons and colors                            | see [`brand/README.md`](brand/README.md) |
+[TypeScript SDK](sdks/typescript/README.md) · [Quickstart](https://docs.hronika.io/docs/quickstart)
 
-Each folder is its own project with its own `package.json`. A Python SDK will live in `sdks/python/`.
+## API reference
 
-The API Reference in the docs is generated from [`docs/openapi.yaml`](docs/openapi.yaml). After changing it, run `cd docs && npm run generate:api` and commit the regenerated pages.
+Use the HTTP API from any language: [API reference](https://docs.hronika.io/docs/api-reference).
 
-The website needs `NEXT_PUBLIC_DOCS_URL`: copy `website/.env.example` to `website/.env.local` for local development, and set it in the Vercel project as a **Config** variable (`https://docs.hronika.io`) for production.
+Guides: [docs.hronika.io](https://docs.hronika.io/docs)
 
 ## License
 

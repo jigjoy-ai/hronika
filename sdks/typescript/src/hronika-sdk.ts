@@ -98,14 +98,8 @@ export class HronikaSDK {
 	}
 }
 
-/** Reads the API URL from HRONIKA_API and the key from HRONIKA_API_KEY. */
 export function createHronika(options: HronikaSDKOptions = {}): HronikaSDK {
-	const endpoint = options.endpoint ?? readEnv("HRONIKA_API")
-	if (!endpoint) {
-		throw new Error("HRONIKA_API is not set")
-	}
-
-	return new HronikaSDK({ ...options, endpoint })
+	return new HronikaSDK(options)
 }
 
 function safeJson(text: string): unknown {
