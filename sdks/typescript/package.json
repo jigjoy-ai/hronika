@@ -1,6 +1,6 @@
 {
 	"name": "hronika",
-	"version": "0.4.1",
+	"version": "0.4.2",
 	"description": "Version control for AI agents.",
 	"main": "dist/index.js",
 	"module": "dist/index.mjs",

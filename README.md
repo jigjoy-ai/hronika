@@ -22,7 +22,7 @@ Node.js 20 or newer.
 
 ## Quick start
 
-Create an API key in the Hronika console, then:
+Create an API key in the [Hronika platform](https://app.hronika.io), then:
 
 ```bash
 export HRONIKA_API_KEY=sk-your-key
