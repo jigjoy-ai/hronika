@@ -4,7 +4,7 @@
 
 <h2 align="center">Version control for AI agents.</h2>
 
-Save each step of an agent loop, then move back and forward through it.
+Hronika saves every inference and tool call as a checkpoint. If your agent's context gets messy or too long, you can step back to an earlier checkpoint.
 
 ## Contents
 

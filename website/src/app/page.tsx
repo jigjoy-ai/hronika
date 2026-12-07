@@ -27,8 +27,8 @@ export default function Home() {
 					</h1>
 
 					<p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
-						Hronika saves every inference and tool call in your agent loop as a checkpoint, so you can
-						step back to any point and run it again.
+						Hronika saves every inference and tool call as a checkpoint. If your agent&apos;s context gets
+						messy or too long, you can step back to an earlier checkpoint.
 					</p>
 
 					<div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">

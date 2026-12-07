@@ -2,9 +2,9 @@
   <img src="../../brand/svg/hronika-banner.svg" alt="hronika" width="100%" />
 </p>
 
-# Hronika
+<h2 align="center">Version control for AI agents.</h2>
 
-Version control for AI agents. Save each inference and tool call, then move an agent back and forward through those checkpoints.
+Hronika saves every inference and tool call as a checkpoint. If your agent's context gets messy or too long, you can step back to an earlier checkpoint.
 
 ## Install
 

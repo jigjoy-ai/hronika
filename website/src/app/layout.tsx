@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 const title = "hronika — Version control for AI agents"
 const description =
-	"Hronika saves every inference and tool call in your agent loop as a checkpoint, so you can step back to any point and run it again."
+	"Hronika saves every inference and tool call as a checkpoint. If your agent's context gets messy or too long, you can step back to an earlier checkpoint."
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://www.hronika.io"),
