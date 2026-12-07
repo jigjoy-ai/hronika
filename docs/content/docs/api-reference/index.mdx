@@ -1,43 +1,30 @@
 ---
 title: API Reference Overview
-description: The HTTP API for saving agent loops as checkpoints and moving through them.
+description: The HTTP API for saving agent checkpoints and moving through them.
 ---
 
 ## Hronika HTTP API
 
-Every Hronika feature is a plain HTTP request with JSON bodies, so you can use it from any language. The [Quickstart](/docs/quickstart) shows each call in TypeScript and cURL.
+Every Hronika feature is a plain HTTP request with JSON bodies, so you can use it from any language. Send your API key in the `x-api-key` header. The [Quickstart](/docs/quickstart) shows each call in TypeScript and cURL.
 
 <Callout title="Base URL">
-  `https://api.hronika.io`. When you run the backend yourself, use its URL instead, for example `http://localhost:3000`.
+  `https://api.hronika.io`
 </Callout>
 
 ## Quick start
 
-Three requests record a step and take it back:
+Two requests record a step and take it back. `support-bot` is the agent id. The first save creates the agent when it does not exist yet.
 
 <Steps>
-
-<Step>
-
-### Create a loop
-
-```bash
-curl -X POST https://api.hronika.io/loops
-```
-
-```json
-{ "loopId": "6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41" }
-```
-
-</Step>
 
 <Step>
 
 ### Save a checkpoint
 
 ```bash
-curl -X POST https://api.hronika.io/loops/$LOOP_ID/checkpoints \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
     "type": "inference_request",
     "parameters": {
@@ -57,7 +44,8 @@ curl -X POST https://api.hronika.io/loops/$LOOP_ID/checkpoints \
 ### Undo
 
 ```bash
-curl -X POST https://api.hronika.io/loops/$LOOP_ID/undo
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
+  -H "x-api-key: $HRONIKA_API_KEY"
 ```
 
 </Step>
@@ -68,12 +56,16 @@ curl -X POST https://api.hronika.io/loops/$LOOP_ID/undo
 
 | Method | Path | What it does |
 | ------ | ---- | ------------ |
-| `POST` | [`/loops`](/docs/api-reference/loops/create-loop) | Create a loop |
-| `POST` | [`/loops/{loopId}/checkpoints`](/docs/api-reference/checkpoints/save-checkpoint) | Save a checkpoint |
-| `GET` | [`/loops/{loopId}/checkpoints/{checkpointId}`](/docs/api-reference/checkpoints/get-checkpoint) | Get one checkpoint |
-| `GET` | [`/loops/{loopId}/checkpoints/current`](/docs/api-reference/checkpoints/get-current-checkpoint) | Get the checkpoint under the cursor |
-| `POST` | [`/loops/{loopId}/undo`](/docs/api-reference/navigation/undo) | Move the cursor one checkpoint back |
-| `POST` | [`/loops/{loopId}/redo`](/docs/api-reference/navigation/redo) | Move the cursor one checkpoint forward |
+| `POST` | [`/checkpoints/projects`](/docs/api-reference/projects/create-project) | Create a project |
+| `GET` | [`/checkpoints/projects`](/docs/api-reference/projects/list-projects) | List your projects |
+| `GET` | [`/checkpoints/projects/{projectId}/agents`](/docs/api-reference/agents/list-agents) | List agents in a project |
+| `GET` | [`/checkpoints/agents/{agentId}`](/docs/api-reference/agents/get-agent) | Get an agent and its checkpoints |
+| `DELETE` | [`/checkpoints/agents/{agentId}`](/docs/api-reference/agents/delete-agent) | Delete an agent and its checkpoints |
+| `POST` | [`/checkpoints/agents/{agentId}/checkpoints`](/docs/api-reference/checkpoints/save-checkpoint) | Save a checkpoint |
+| `GET` | [`/checkpoints/agents/{agentId}/checkpoints/{checkpointId}`](/docs/api-reference/checkpoints/get-checkpoint) | Get one checkpoint |
+| `GET` | [`/checkpoints/agents/{agentId}/checkpoints/current`](/docs/api-reference/checkpoints/get-current-checkpoint) | Get the checkpoint under the cursor |
+| `POST` | [`/checkpoints/agents/{agentId}/undo`](/docs/api-reference/navigation/undo) | Move the cursor one checkpoint back |
+| `POST` | [`/checkpoints/agents/{agentId}/redo`](/docs/api-reference/navigation/redo) | Move the cursor one checkpoint forward |
 
 ## Checkpoint types
 
@@ -84,7 +76,7 @@ curl -X POST https://api.hronika.io/loops/$LOOP_ID/undo
 | `inference_result` | `result` |
 | `tool_call_result` | `result` |
 
-`parameters`, `result` and the optional `agentState` accept any JSON value. See [How Hronika Works](/docs/core-concepts/how-hronika-works) for how the cursor moves.
+`parameters` and `result` accept any JSON value. See [How Hronika Works](/docs/core-concepts/how-hronika-works) for how the cursor moves.
 
 ## Errors
 
@@ -96,5 +88,5 @@ Errors return a JSON body with an `error` message:
 
 | Status | When |
 | ------ | ---- |
-| `404` | The loop or checkpoint does not exist, or there is nothing to undo, redo or get. |
+| `404` | The agent or checkpoint does not exist, or there is nothing to undo, redo or get. |
 | `500` | Something went wrong on the server. |

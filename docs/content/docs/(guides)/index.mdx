@@ -4,20 +4,19 @@ description: Version control for AI agents.
 icon: House
 ---
 
-Hronika saves each inference and tool call in an agent loop as a **checkpoint**. You can then move the loop back to an earlier checkpoint, or forward again, the way you would with undo and redo in an editor.
+Hronika saves every inference and tool call as a **checkpoint**. If your agent's context gets messy or too long, you can step back to an earlier checkpoint.
 
 ## Why
 
-An agent loop is a sequence of steps: the model is asked something, it calls a tool, the tool returns, the model answers. When a step goes wrong, you usually have to start the whole loop again. With Hronika every step is recorded, so you can go back to the last good checkpoint and continue from there.
+An agent is a sequence of steps: the model is asked something, it calls a tool, the tool returns, the model answers. When a step goes wrong, or the context gets too long, you usually have to start again. With Hronika every step is recorded, so you can go back to an earlier checkpoint and continue from there.
 
 ## What you get
 
 - **A checkpoint per step.** Inference requests, tool call requests and their results are stored in order.
-- **Undo and redo.** Move a cursor back and forward through the loop.
-- **Optional agent state.** Store your agent's own state next to each checkpoint.
+- **Undo and redo.** Move a cursor back and forward through the agent.
 
 <Cards>
-  <Card title="Quickstart" href="/docs/quickstart" description="Record a loop and step back through it." />
-  <Card title="How Hronika Works" href="/docs/core-concepts/how-hronika-works" description="Loops, checkpoints and the cursor." />
+  <Card title="Quickstart" href="/docs/quickstart" description="Save a checkpoint and step back through it." />
+  <Card title="How Hronika Works" href="/docs/core-concepts/how-hronika-works" description="Agents, checkpoints and the cursor." />
   <Card title="API Reference" href="/docs/api-reference" description="Every HTTP endpoint." />
 </Cards>

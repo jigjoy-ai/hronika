@@ -1,17 +1,17 @@
 ---
 title: Quickstart
-description: Record your first agent loop and step back through it in a few minutes.
+description: Save your first checkpoints and step back through them in a few minutes.
 icon: Zap
 ---
 
-In a few minutes you will create a loop, save an inference request and its result as checkpoints, and move back and forward between them. Follow along in TypeScript or cURL.
+In a few minutes you will save an inference request and its result as checkpoints, and move back and forward between them. Follow along in TypeScript or cURL.
 
 ## Prerequisites
 
-- The URL of your Hronika API and an API key from the [Hronika platform](https://app.hronika.io)
-- Node.js 18+ for TypeScript, or cURL
+- An API key from the [Hronika platform](https://app.hronika.io)
+- Node.js 20+ for TypeScript, or cURL
 
-## Record your first loop
+## Record your first checkpoints
 
 Pick a tab and use the same one for every step below.
 
@@ -33,37 +33,16 @@ npm install hronika
 
 <Step>
 
-### Set the API URL and key
+### Set your API key
+
+The client calls `https://api.hronika.io`. You only set an API key.
 
 ```bash tab="TypeScript" tab-group="lang"
-export HRONIKA_API=https://api.hronika.io
-export HRONIKA_API_KEY=hk_...
+export HRONIKA_API_KEY=sk-your-key
 ```
 
 ```bash tab="cURL" tab-group="lang"
-export HRONIKA_API=https://api.hronika.io
-```
-
-</Step>
-
-<Step>
-
-### Create a loop
-
-A loop is one run of your agent. Every other call takes its `loopId`.
-
-```ts tab="TypeScript" tab-group="lang"
-import { createHronika } from "hronika"
-
-const hronika = createHronika()
-const { loopId } = await hronika.init({ agentId: "support-bot" })
-```
-
-```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops"
-# {"loopId":"6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41"}
-
-export LOOP_ID=6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41
+export HRONIKA_API_KEY=sk-your-key
 ```
 
 </Step>
@@ -72,11 +51,15 @@ export LOOP_ID=6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41
 
 ### Save checkpoints
 
-Save what you sent to the model, then what came back.
+Save what you sent to the model, then what came back. `agentId` names the agent. The first save creates it when it does not exist yet.
 
 ```ts tab="TypeScript" tab-group="lang"
+import { createHronika } from "hronika"
+
+const hronika = createHronika()
+
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "inference_request",
   parameters: {
     model: "claude-opus-5-5",
@@ -88,15 +71,16 @@ await hronika.save({
 })
 
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "inference_result",
   result: { content: [{ type: "text", text: "Paris." }] },
 })
 ```
 
 ```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
     "type": "inference_request",
     "parameters": {
@@ -108,8 +92,9 @@ curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
     }
   }'
 
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
     "type": "inference_result",
     "result": { "content": [{ "type": "text", "text": "Paris." }] }
@@ -125,13 +110,16 @@ curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
 Move back to the request, then forward to the result again.
 
 ```ts tab="TypeScript" tab-group="lang"
-const request = await hronika.undo(loopId)
-const result = await hronika.redo(loopId)
+const request = await hronika.undo("support-bot")
+const result = await hronika.redo("support-bot")
 ```
 
 ```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/undo"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/redo"
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
+  -H "x-api-key: $HRONIKA_API_KEY"
+
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/redo \
+  -H "x-api-key: $HRONIKA_API_KEY"
 ```
 
 </Step>
@@ -141,7 +129,7 @@ curl -X POST "$HRONIKA_API/loops/$LOOP_ID/redo"
 ## What's next?
 
 <Cards>
-  <Card title="How Hronika Works" href="/docs/core-concepts/how-hronika-works" description="Loops, checkpoints and the cursor." />
-  <Card title="Save Checkpoint" href="/docs/core-concepts/save-checkpoint" description="All four checkpoint types, with agent state." />
+  <Card title="How Hronika Works" href="/docs/core-concepts/how-hronika-works" description="Agents, checkpoints and the cursor." />
+  <Card title="Save Checkpoint" href="/docs/core-concepts/save-checkpoint" description="All four checkpoint types." />
   <Card title="API Reference" href="/docs/api-reference" description="Every HTTP endpoint." />
 </Cards>

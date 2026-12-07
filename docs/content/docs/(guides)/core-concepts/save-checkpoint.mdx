@@ -1,10 +1,10 @@
 ---
 title: Save Checkpoint
-description: Record each inference and tool call of the loop.
+description: Record each inference and tool call of an agent.
 icon: Bookmark
 ---
 
-Saving adds a checkpoint to the end of the loop and moves the cursor to it. Requests store `parameters`, results store `result`. Both accept any JSON value.
+Saving adds a checkpoint to the end of the agent and moves the cursor to it. Requests store `parameters`, results store `result`. Both accept any JSON value. Pass `agentId` on every call. The first save creates the agent when it does not exist yet.
 
 ## Inference
 
@@ -12,7 +12,7 @@ Save what you sent to the model, then what came back.
 
 ```ts tab="TypeScript" tab-group="lang"
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "inference_request",
   parameters: {
     model: "claude-opus-5-5",
@@ -24,7 +24,7 @@ await hronika.save({
 })
 
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "inference_result",
   result: {
     content: [
@@ -35,8 +35,9 @@ await hronika.save({
 ```
 
 ```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
     "type": "inference_request",
     "parameters": {
@@ -55,52 +56,31 @@ Save the tool call your agent runs, then its result.
 
 ```ts tab="TypeScript" tab-group="lang"
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "tool_call_request",
   parameters: { name: "get_weather", input: { city: "San Francisco" } },
 })
 
 await hronika.save({
-  loopId,
+  agentId: "support-bot",
   type: "tool_call_result",
   result: { temp: 17, sky: "foggy" },
 })
 ```
 
 ```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{
     "type": "tool_call_request",
     "parameters": { "name": "get_weather", "input": { "city": "San Francisco" } }
   }'
 
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
   -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
   -d '{ "type": "tool_call_result", "result": { "temp": 17, "sky": "foggy" } }'
-```
-
-## Agent state
-
-Pass `agentState` with any checkpoint to keep your agent's own state for that step.
-
-```ts tab="TypeScript" tab-group="lang"
-await hronika.save({
-  loopId,
-  type: "tool_call_result",
-  result: { temp: 17, sky: "foggy" },
-  agentState: { step: 3, plan: ["check weather", "answer"] },
-})
-```
-
-```bash tab="cURL" tab-group="lang"
-curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "type": "tool_call_result",
-    "result": { "temp": 17, "sky": "foggy" },
-    "agentState": { "step": 3, "plan": ["check weather", "answer"] }
-  }'
 ```
 
 **Response**: the saved checkpoint.
@@ -109,8 +89,6 @@ curl -X POST "$HRONIKA_API/loops/$LOOP_ID/checkpoints" \
 {
   "id": "0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b",
   "type": "tool_call_result",
-  "result": { "temp": 17, "sky": "foggy" },
-  "agentState": { "step": 3, "plan": ["check weather", "answer"] },
-  "createdAt": "2026-12-03T10:15:30.000Z"
+  "result": { "temp": 17, "sky": "foggy" }
 }
 ```

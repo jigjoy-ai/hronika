@@ -1,0 +1,46 @@
+---
+title: Agents
+description: Checkpoints belong to an agent you name.
+icon: Bot
+---
+
+You choose the agentId. Save, undo, redo and the other calls take that id. There is no separate create call. The first save creates the agent when it does not exist yet, in your oldest project, or in a project named default when you have none.
+
+```ts tab="TypeScript" tab-group="lang"
+await hronika.save({
+  agentId: "support-bot",
+  type: "inference_request",
+  parameters: {
+    model: "claude-opus-5-5",
+    messages: [{ role: "user", content: "What is the capital of France?" }],
+  },
+})
+```
+
+```bash tab="cURL" tab-group="lang"
+curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/checkpoints \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: $HRONIKA_API_KEY" \
+  -d '{
+    "type": "inference_request",
+    "parameters": {
+      "model": "claude-opus-5-5",
+      "messages": [
+        { "role": "user", "content": "What is the capital of France?" }
+      ]
+    }
+  }'
+```
+
+Read the agent and its checkpoints with getAgent, or over HTTP:
+
+```ts tab="TypeScript" tab-group="lang"
+const agent = await hronika.getAgent("support-bot")
+```
+
+```bash tab="cURL" tab-group="lang"
+curl https://api.hronika.io/checkpoints/agents/support-bot \
+  -H "x-api-key: $HRONIKA_API_KEY"
+```
+
+A new agent has no checkpoints until you [save](/docs/core-concepts/save-checkpoint) one.

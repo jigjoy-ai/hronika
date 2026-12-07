@@ -1,16 +1,16 @@
 ---
 title: How Hronika Works
-description: Loops, checkpoints and the cursor.
+description: Agents, checkpoints and the cursor.
 icon: Workflow
 ---
 
-## Loop
+## Agent
 
-A loop is one run of your agent. You [create a loop](/docs/core-concepts/create-loop) once and get back a `loopId`. Every other call takes that id.
+An agent is the thing you checkpoint. You choose its `agentId`. Every other call takes that id. The first [save](/docs/core-concepts/save-checkpoint) creates the agent when it does not exist yet. See [Agents](/docs/core-concepts/agents).
 
 ## Checkpoint
 
-A checkpoint is one step of the loop. Its `type` is one of:
+A checkpoint is one step of the agent. Its `type` is one of:
 
 | Type                | Stores       |
 | ------------------- | ------------ |
@@ -19,30 +19,29 @@ A checkpoint is one step of the loop. Its `type` is one of:
 | `inference_result`  | `result`     |
 | `tool_call_result`  | `result`     |
 
-Each saved checkpoint gets an `id` and a `createdAt` timestamp (an ISO date string). You can also store `agentState`, any value you want to keep with that step.
+Each saved checkpoint has an `id`. The TypeScript SDK sets one when you leave it out.
 
 ## Cursor
 
-Each loop has a cursor that points at its current checkpoint.
+Each agent has a cursor that points at its current checkpoint.
 
-- **Save** adds the checkpoint at the end of the loop and moves the cursor to it.
+- **Save** adds the checkpoint at the end of the agent and moves the cursor to it.
 - **Undo** moves the cursor one checkpoint back.
 - **Redo** moves the cursor one checkpoint forward.
 - **Current** returns the checkpoint under the cursor.
 
 ## Where checkpoints live
 
-Loops and checkpoints are stored by the Hronika API. Every call is a plain HTTP request with JSON, so any language can use it. In TypeScript, the `hronika` package wraps these requests for you.
+Checkpoints are stored by the Hronika API at https://api.hronika.io. Every call is a plain HTTP request with JSON, so any language can use it. Send your API key in the x-api-key header. In TypeScript, the hronika package wraps these requests for you.
 
 ```ts tab="TypeScript" tab-group="lang"
 import { createHronika } from "hronika"
 
-// Reads the API URL from HRONIKA_API and the API key from HRONIKA_API_KEY.
 const hronika = createHronika()
+const checkpoint = await hronika.current("support-bot")
 ```
 
 ```bash tab="cURL" tab-group="lang"
-export HRONIKA_API=https://api.hronika.io
-
-curl -X POST "$HRONIKA_API/loops"
+curl https://api.hronika.io/checkpoints/agents/support-bot/checkpoints/current \
+  -H "x-api-key: $HRONIKA_API_KEY"
 ```

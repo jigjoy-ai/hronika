@@ -10,7 +10,7 @@ Failed requests return an HTTP status and a JSON body with an `error` message. I
 import { HronikaError } from "hronika"
 
 try {
-  await hronika.undo(loopId)
+  await hronika.undo("support-bot")
 } catch (error) {
   if (error instanceof HronikaError && error.status === 404) {
     console.log(error.message) // "No checkpoint to undo"
@@ -19,17 +19,17 @@ try {
 ```
 
 ```bash tab="cURL" tab-group="lang"
-curl -i -X POST "$HRONIKA_API/loops/$LOOP_ID/undo"
+curl -i -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
+  -H "x-api-key: $HRONIKA_API_KEY"
 # HTTP/1.1 404 Not Found
 # {"error":"No checkpoint to undo"}
 ```
 
-| Message                     | Status | When                                        |
-| --------------------------- | ------ | ------------------------------------------- |
-| `Loop <id> not found`       | 404    | The loop does not exist.                    |
-| `Checkpoint <id> not found` | 404    | No checkpoint with that id in the loop.     |
-| `No checkpoint to undo`     | 404    | Undo on the first checkpoint.               |
-| `No checkpoint to redo`     | 404    | Redo on the last checkpoint.                |
-| `No checkpoint to get`      | 404    | Current checkpoint before anything is saved.|
+| Message                     | Status | When                                         |
+| --------------------------- | ------ | -------------------------------------------- |
+| `Checkpoint <id> not found` | 404    | No checkpoint with that id on the agent.     |
+| `No checkpoint to undo`     | 404    | Undo on the first checkpoint.                |
+| `No checkpoint to redo`     | 404    | Redo on the last checkpoint.                 |
+| `No checkpoint to get`      | 404    | Current checkpoint before anything is saved. |
 
-In TypeScript, `createHronika()` also throws `HRONIKA_API is not set` when the environment variable is missing.
+In TypeScript, `createHronika()` throws when `HRONIKA_API_KEY` is missing. Set it in the environment or pass `{ apiKey }` to the constructor.

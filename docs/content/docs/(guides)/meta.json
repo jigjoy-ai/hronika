@@ -9,7 +9,7 @@
     "quickstart",
     "---[Brain]Core Concepts---",
     "core-concepts/how-hronika-works",
-    "core-concepts/create-loop",
+    "core-concepts/agents",
     "core-concepts/save-checkpoint",
     "core-concepts/undo-redo",
     "core-concepts/get-checkpoint",

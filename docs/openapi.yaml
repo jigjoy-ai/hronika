@@ -1,51 +1,139 @@
 openapi: 3.1.0
 info:
   title: Hronika API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Version control for AI agents. Save every inference and tool call of an agent
-    loop as a checkpoint, then move the loop back and forward through them.
+    Version control for AI agents. Save every inference and tool call as a
+    checkpoint, then step an agent back to an earlier checkpoint.
 servers:
   - url: https://api.hronika.io
     description: Production
-  - url: http://localhost:3000
-    description: Local backend
+security:
+  - apiKey: []
 tags:
-  - name: Loops
-    description: Create agent loops.
+  - name: Projects
+    description: Group agents into projects.
+  - name: Agents
+    description: Read and delete agents. The first save creates an agent.
   - name: Checkpoints
-    description: Save and read the steps of a loop.
+    description: Save and read the steps of an agent.
   - name: Navigation
-    description: Move a loop's cursor back and forward.
+    description: Move an agent's cursor back and forward.
 
 paths:
-  /loops:
+  /checkpoints/projects:
     post:
-      operationId: create-loop
-      tags: [Loops]
-      summary: Create Loop
-      description: Creates an empty loop and returns its id. Pass this id to every other endpoint.
+      operationId: create-project
+      tags: [Projects]
+      summary: Create Project
+      description: Creates a project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+            example:
+              name: default
       responses:
-        "201":
-          description: The loop was created.
+        "200":
+          description: The project.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Loop"
-              example:
-                loopId: 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41
+                $ref: "#/components/schemas/Project"
+    get:
+      operationId: list-projects
+      tags: [Projects]
+      summary: List Projects
+      description: Lists your projects.
+      responses:
+        "200":
+          description: Your projects.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
 
-  /loops/{loopId}/checkpoints:
+  /checkpoints/projects/{projectId}/agents:
+    get:
+      operationId: list-agents
+      tags: [Agents]
+      summary: List Agents
+      description: Lists the agents in a project.
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Agents in the project.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentSummary"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /checkpoints/agents/{agentId}:
+    get:
+      operationId: get-agent
+      tags: [Agents]
+      summary: Get Agent
+      description: Returns an agent and its checkpoints.
+      parameters:
+        - $ref: "#/components/parameters/AgentId"
+      responses:
+        "200":
+          description: The agent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: delete-agent
+      tags: [Agents]
+      summary: Delete Agent
+      description: Deletes an agent and its checkpoints.
+      parameters:
+        - $ref: "#/components/parameters/AgentId"
+      responses:
+        "200":
+          description: The agent was deleted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted:
+                    type: boolean
+              example:
+                deleted: true
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /checkpoints/agents/{agentId}/checkpoints:
     post:
       operationId: save-checkpoint
       tags: [Checkpoints]
       summary: Save Checkpoint
       description: >-
-        Appends a checkpoint to the end of the loop and moves the cursor to it.
+        Appends a checkpoint to the agent and moves the cursor to it.
+        The first save creates the agent when it does not exist yet, in your
+        oldest project, or in a project named `default` when you have none.
         Requests (`inference_request`, `tool_call_request`) store `parameters`.
         Results (`inference_result`, `tool_call_result`) store `result`.
       parameters:
-        - $ref: "#/components/parameters/LoopId"
+        - $ref: "#/components/parameters/AgentId"
       requestBody:
         required: true
         content:
@@ -86,10 +174,8 @@ paths:
                   result:
                     temp: 17
                     sky: foggy
-                  agentState:
-                    step: 3
       responses:
-        "201":
+        "200":
           description: The saved checkpoint.
           content:
             application/json:
@@ -104,77 +190,55 @@ paths:
                   messages:
                     - role: user
                       content: What is the capital of France?
-                createdAt: "2026-12-03T10:15:30.000Z"
-        "404":
-          $ref: "#/components/responses/LoopNotFound"
 
-  /loops/{loopId}/checkpoints/current:
+  /checkpoints/agents/{agentId}/checkpoints/current:
     get:
       operationId: get-current-checkpoint
       tags: [Checkpoints]
       summary: Get Current Checkpoint
-      description: Returns the checkpoint under the loop's cursor.
+      description: Returns the checkpoint under the agent's cursor.
       parameters:
-        - $ref: "#/components/parameters/LoopId"
+        - $ref: "#/components/parameters/AgentId"
       responses:
         "200":
           $ref: "#/components/responses/Checkpoint"
         "404":
-          description: The loop does not exist, or nothing has been saved yet.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-              examples:
-                loopNotFound:
-                  summary: Loop not found
-                  value:
-                    error: Loop 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41 not found
-                empty:
-                  summary: Nothing saved yet
-                  value:
-                    error: No checkpoint to get
-
-  /loops/{loopId}/checkpoints/{checkpointId}:
-    get:
-      operationId: get-checkpoint
-      tags: [Checkpoints]
-      summary: Get Checkpoint
-      description: Returns one checkpoint of the loop by its id.
-      parameters:
-        - $ref: "#/components/parameters/LoopId"
-        - name: checkpointId
-          in: path
-          required: true
-          description: Id of the checkpoint, as returned by Save Checkpoint.
-          schema:
-            type: string
-            format: uuid
-      responses:
-        "200":
-          $ref: "#/components/responses/Checkpoint"
-        "404":
-          description: The loop or the checkpoint does not exist.
+          description: The agent does not exist, or nothing has been saved yet.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
               example:
-                error: Checkpoint 0b8e7f3a-52c4-4d8e-a1f2-9c3d4e5f6a7b not found
+                error: No checkpoint to get
 
-  /loops/{loopId}/undo:
+  /checkpoints/agents/{agentId}/checkpoints/{checkpointId}:
+    get:
+      operationId: get-checkpoint
+      tags: [Checkpoints]
+      summary: Get Checkpoint
+      description: Returns one checkpoint of the agent by its id.
+      parameters:
+        - $ref: "#/components/parameters/AgentId"
+        - $ref: "#/components/parameters/CheckpointId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Checkpoint"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /checkpoints/agents/{agentId}/undo:
     post:
       operationId: undo
       tags: [Navigation]
       summary: Undo
       description: Moves the cursor one checkpoint back and returns that checkpoint.
       parameters:
-        - $ref: "#/components/parameters/LoopId"
+        - $ref: "#/components/parameters/AgentId"
       responses:
         "200":
           $ref: "#/components/responses/Checkpoint"
         "404":
-          description: The loop does not exist, or the cursor is already on the first checkpoint.
+          description: The agent does not exist, or the cursor is already on the first checkpoint.
           content:
             application/json:
               schema:
@@ -182,19 +246,19 @@ paths:
               example:
                 error: No checkpoint to undo
 
-  /loops/{loopId}/redo:
+  /checkpoints/agents/{agentId}/redo:
     post:
       operationId: redo
       tags: [Navigation]
       summary: Redo
       description: Moves the cursor one checkpoint forward and returns that checkpoint.
       parameters:
-        - $ref: "#/components/parameters/LoopId"
+        - $ref: "#/components/parameters/AgentId"
       responses:
         "200":
           $ref: "#/components/responses/Checkpoint"
         "404":
-          description: The loop does not exist, or the cursor is already on the last checkpoint.
+          description: The agent does not exist, or the cursor is already on the last checkpoint.
           content:
             application/json:
               schema:
@@ -203,15 +267,36 @@ paths:
                 error: No checkpoint to redo
 
 components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: API key from the Hronika platform.
+
   parameters:
-    LoopId:
-      name: loopId
+    ProjectId:
+      name: projectId
       in: path
       required: true
-      description: Id of the loop, as returned by Create Loop.
+      description: Id of the project.
       schema:
         type: string
-        format: uuid
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      description: Id of the agent. You choose this. The first save creates the agent when it does not exist yet.
+      schema:
+        type: string
+      example: support-bot
+    CheckpointId:
+      name: checkpointId
+      in: path
+      required: true
+      description: Id of the checkpoint, as returned by Save Checkpoint.
+      schema:
+        type: string
 
   responses:
     Checkpoint:
@@ -229,25 +314,63 @@ components:
               messages:
                 - role: user
                   content: What is the capital of France?
-            createdAt: "2026-12-03T10:15:30.000Z"
-    LoopNotFound:
-      description: The loop does not exist.
+    NotFound:
+      description: The project, agent, or checkpoint does not exist.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
           example:
-            error: Loop 6f1c2a1e-8b4d-4c1f-9a63-2f0d5e7b9c41 not found
+            error: Not found
 
   schemas:
-    Loop:
+    Project:
       type: object
-      required: [loopId]
+      required: [id, name, ownerId, createdAt]
       properties:
-        loopId:
+        id:
           type: string
-          format: uuid
-          description: Id of the new loop.
+        name:
+          type: string
+        ownerId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AgentSummary:
+      type: object
+      required: [id, projectId, ownerId, cursor, numberOfCheckpoints]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        ownerId:
+          type: string
+        cursor:
+          type: integer
+          description: Index of the checkpoint under the cursor.
+        numberOfCheckpoints:
+          type: integer
+
+    Agent:
+      type: object
+      required: [id, projectId, ownerId, cursor, checkpoints]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        ownerId:
+          type: string
+        cursor:
+          type: integer
+          description: Index of the checkpoint under the cursor.
+        checkpoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/Checkpoint"
 
     CheckpointInput:
       oneOf:
@@ -257,38 +380,37 @@ components:
     RequestCheckpointInput:
       title: Request
       type: object
-      required: [type, parameters]
+      required: [type]
       properties:
+        id:
+          type: string
+          description: Id of the checkpoint. The TypeScript SDK sets one when you leave it out.
         type:
           type: string
           enum: [inference_request, tool_call_request]
         parameters:
-          description: >-
-            What was sent: the model request (model, messages, …) or the tool name and input.
-            Any JSON value.
-        agentState:
-          description: Optional state of your agent at this step. Any JSON value.
+          description: What was sent. The model request or the tool name and input. Any JSON value.
 
     ResultCheckpointInput:
       title: Result
       type: object
-      required: [type, result]
+      required: [type]
       properties:
+        id:
+          type: string
+          description: Id of the checkpoint. The TypeScript SDK sets one when you leave it out.
         type:
           type: string
           enum: [inference_result, tool_call_result]
         result:
           description: What came back from the model or the tool. Any JSON value.
-        agentState:
-          description: Optional state of your agent at this step. Any JSON value.
 
     Checkpoint:
       type: object
-      required: [id, type, createdAt]
+      required: [id, type]
       properties:
         id:
           type: string
-          format: uuid
           description: Id of the checkpoint.
         type:
           type: string
@@ -297,12 +419,6 @@ components:
           description: Set on `inference_request` and `tool_call_request`.
         result:
           description: Set on `inference_result` and `tool_call_result`.
-        agentState:
-          description: The agent state saved with this checkpoint, if any.
-        createdAt:
-          type: string
-          format: date-time
-          description: When the checkpoint was saved.
 
     Error:
       type: object
