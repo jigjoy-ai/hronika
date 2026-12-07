@@ -50,6 +50,20 @@ export default function Home() {
 						</a>
 					</div>
 
+					<a
+						href="https://www.producthunt.com/products/hronika?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-hronika"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="mt-8"
+					>
+						<img
+							alt="Hronika - Version control for AI agents | Product Hunt"
+							width={250}
+							height={54}
+							src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1347295&theme=light&t=1796641172661"
+						/>
+					</a>
+
 					<p className="mt-5 font-mono text-xs text-muted">
 						Undo / redo for agent loops &nbsp;·&nbsp; Any model, any language
 					</p>
