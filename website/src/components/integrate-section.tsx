@@ -19,28 +19,25 @@ const typescript: Tok[][] = [
 	[["import", kw], [" { createHronika } "], ["from", kw], [" "], ['"hronika"', str]],
 	[],
 	[["const", kw], [" hronika = "], ["createHronika", fn], ["()"]],
-	[["const", kw], [" { loopId } = "], ["await", kw], [" hronika."], ["init", fn], ["()"]],
 	[],
 	[["await", kw], [" hronika."], ["save", fn], ["({"]],
-	[["  loopId,"]],
+	[["  agentId: "], ['"support-bot"', str], [","]],
 	[["  type: "], ['"inference_request"', str], [","]],
 	[["  parameters: { model: "], ['"claude-opus-5-5"', str], [", messages },"]],
 	[["})"]],
 	[],
-	[["await", kw], [" hronika."], ["undo", fn], ["(loopId)"], ["  // back one step", mute]],
+	[["await", kw], [" hronika."], ["undo", fn], ["("], ['"support-bot"', str], [")"], ["  // back one step", mute]],
 ]
 
 const rest: Tok[][] = [
-	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/loops"]],
-	[],
-	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/loops/"], ["$LOOP_ID", acc], ["/checkpoints \\"]],
+	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/checkpoints/agents/support-bot/checkpoints \\"]],
 	[["  -H ", mute], ['"Content-Type: application/json"', str], [" \\"]],
 	[["  -d ", mute], ["'{", str]],
 	[['    "type": "inference_request",', str]],
 	[['    "parameters": { "model": "claude-opus-5-5", ... }', str]],
 	[["  }'", str]],
 	[],
-	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/loops/"], ["$LOOP_ID", acc], ["/undo"]],
+	[["curl", fn], [" -X POST ", mute], ["$HRONIKA_API", acc], ["/checkpoints/agents/support-bot/undo"]],
 ]
 
 const samples = { TypeScript: typescript, REST: rest } as const
