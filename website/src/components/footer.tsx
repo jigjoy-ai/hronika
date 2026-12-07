@@ -1,5 +1,6 @@
 import Image from "next/image"
-import { docsUrl, githubUrl } from "@/lib/site"
+import { BrandLogo } from "./brand-logos"
+import { discordUrl, docsUrl, githubUrl } from "@/lib/site"
 
 // Only pages that exist today. Add links here as they ship.
 const columns = [
@@ -21,6 +22,28 @@ export function Footer() {
 					<div>
 						<Image src="/hronika-horizontal-color-dark.svg" alt="hronika" width={132} height={28} />
 						<p className="mt-5 text-sm text-white/60">Version control for AI agents.</p>
+						<div className="mt-4 flex items-center gap-1">
+							<a
+								href={githubUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Hronika on GitHub"
+								title="GitHub"
+								className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+							>
+								<BrandLogo brand="github" fill="currentColor" className="h-5 w-5" />
+							</a>
+							<a
+								href={discordUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="JigJoy on Discord"
+								title="Discord"
+								className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+							>
+								<BrandLogo brand="discord" fill="currentColor" className="h-5 w-5" />
+							</a>
+						</div>
 					</div>
 
 					<nav className="grid w-fit gap-y-10">
