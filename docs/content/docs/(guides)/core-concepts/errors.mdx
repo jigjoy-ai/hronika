@@ -4,7 +4,7 @@ description: What fails, and how to handle it.
 icon: TriangleExclamationPoint
 ---
 
-Failed requests return an HTTP status and a JSON body with an `error` message. In TypeScript, they throw a `HronikaError` with the same `status` and message.
+Failed requests return an HTTP status and a JSON body with the message in `errorMessage`. Authentication failures (401) use `error` instead. In TypeScript, they throw a `HronikaError` with the same `status` and message, and the full response in `body`.
 
 ```ts tab="TypeScript" tab-group="lang"
 import { HronikaError } from "hronika"
@@ -22,14 +22,19 @@ try {
 curl -i -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
   -H "x-api-key: $HRONIKA_API_KEY"
 # HTTP/1.1 404 Not Found
-# {"error":"No checkpoint to undo"}
+# {"errorMessage":"No checkpoint to undo"}
 ```
 
 | Message                     | Status | When                                         |
 | --------------------------- | ------ | -------------------------------------------- |
+| `Invalid api key`           | 401    | The `x-api-key` header is missing or wrong.  |
+| Validation message          | 400    | The body is invalid, for example an unknown `type`. The message lists the allowed values. |
+| `Agent <id> not found`      | 404    | No agent with that id.                       |
+| `Project <id> not found`    | 404    | No project with that id.                     |
 | `Checkpoint <id> not found` | 404    | No checkpoint with that id on the agent.     |
 | `No checkpoint to undo`     | 404    | Undo on the first checkpoint.                |
 | `No checkpoint to redo`     | 404    | Redo on the last checkpoint.                 |
 | `No checkpoint to get`      | 404    | Current checkpoint before anything is saved. |
+| `Something went wrong`      | 500    | The server failed to handle the request.     |
 
 In TypeScript, `createHronika()` throws when `HRONIKA_API_KEY` or `HRONIKA_PROJECT_ID` is missing. It reads both from the environment or from a `.env` file in the working directory. Pass `{ apiKey, projectId }` to the constructor to set either one there.

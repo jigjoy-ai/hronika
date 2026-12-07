@@ -82,13 +82,15 @@ curl -X POST https://api.hronika.io/checkpoints/agents/support-bot/undo \
 
 ## Errors
 
-Errors return a JSON body with an `error` message:
+Errors return a JSON body with an `errorMessage`. Authentication failures (401) use `error` instead:
 
 ```json
-{ "error": "No checkpoint to undo" }
+{ "errorMessage": "No checkpoint to undo" }
 ```
 
 | Status | When |
 | ------ | ---- |
-| `404` | The agent or checkpoint does not exist, or there is nothing to undo, redo or get. |
+| `400` | The request body is invalid. |
+| `401` | The API key is missing or wrong. |
+| `404` | The project, agent or checkpoint does not exist, or there is nothing to undo, redo or get. |
 | `500` | Something went wrong on the server. |
