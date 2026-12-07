@@ -151,8 +151,12 @@ function safeJson(text: string): unknown {
 }
 
 function errorMessage(body: unknown, status: number): string {
-	if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
-		return body.error
+	if (body && typeof body === "object") {
+		// The API uses `error` for auth failures and `errorMessage` for most other errors.
+		for (const key of ["error", "errorMessage"] as const) {
+			const value = (body as Record<string, unknown>)[key]
+			if (typeof value === "string" && value) return value
+		}
 	}
 
 	return `Request failed: ${status}`
