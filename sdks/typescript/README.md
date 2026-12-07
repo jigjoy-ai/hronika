@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/svg/hronika-banner.svg" alt="hronika" width="100%" />
+  <img src="../../brand/svg/hronika-banner.svg" alt="hronika" width="100%" />
 </p>
 
 # Hronika
