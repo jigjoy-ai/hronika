@@ -1,0 +1,44 @@
+---
+title: Example
+description: A ready TypeScript project. Add your API key and project id, then run it.
+icon: FolderGit2
+---
+
+The [examples](https://github.com/jigjoy-ai/hronika/tree/main/examples) folder is a small TypeScript program that saves one checkpoint. Create an API key and a project on the [Hronika platform](https://app.hronika.io), put them in `.env`, and run it.
+
+## Setup
+
+```bash
+git clone https://github.com/jigjoy-ai/hronika.git
+cd hronika/examples
+npm install
+```
+
+Put the key and the project id in `.env`:
+
+```bash
+HRONIKA_API_KEY=sk-your-key
+HRONIKA_PROJECT_ID=your-project-id
+```
+
+## Run
+
+```bash
+npm run start
+```
+
+That saves a `get_weather` tool call for the agent `weather-agent`. The first save creates the agent in your project.
+
+```ts
+await hronika.save({
+  agentId: "weather-agent",
+  type: "tool_call_request",
+  parameters: {
+    tool_call_id: "123",
+    tool_name: "get_weather",
+    tool_input: { city: "New York" },
+  },
+})
+```
+
+Open the agent on the platform. Each run adds a checkpoint. The cursor is the step the agent continues from. Undo moves it back, and redo brings it forward. The next save continues from wherever the cursor is.
