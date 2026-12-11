@@ -39,7 +39,7 @@ function Item({ children }: { children: React.ReactNode }) {
 export default async function DigestPage({ params }: { params: Promise<{ slug: string }> }) {
 	const { slug } = await params
 	const digest = getDigest(slug)
-	if (!digest || digest.slug !== "december-11") notFound()
+	if (!digest || digest.slug !== "hronika-inception") notFound()
 
 	return (
 		<>

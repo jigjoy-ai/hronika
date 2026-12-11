@@ -7,7 +7,7 @@ export type Digest = {
 
 export const digests: Digest[] = [
 	{
-		slug: "december-11",
+		slug: "hronika-inception",
 		date: "December 11",
 		title: "Hronika Inception",
 		summary:
