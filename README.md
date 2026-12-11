@@ -10,6 +10,7 @@ Hronika saves every inference and tool call as a checkpoint. If your agent's con
 
 - [Quick start](#quick-start)
 - [TypeScript SDK](#typescript-sdk)
+- [Go SDK](#go-sdk)
 - [API reference](#api-reference)
 
 ## Install
@@ -61,6 +62,14 @@ await hronika.redo("super-bot");
 ## TypeScript SDK
 
 [TypeScript SDK](sdks/typescript/README.md) · [Quickstart](https://docs.hronika.io/docs/quickstart)
+
+## Go SDK
+
+[Go SDK](sdks/go/README.md) · Go 1.22 or newer, with no external dependencies.
+
+```bash
+go get github.com/jigjoy-ai/hronika/sdks/go
+```
 
 ## API reference
 
