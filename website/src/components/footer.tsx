@@ -1,9 +1,14 @@
 import Image from "next/image"
+import Link from "next/link"
 import { BrandLogo } from "./brand-logos"
 import { discordUrl, docsUrl, githubUrl } from "@/lib/site"
 
 // Only pages that exist today. Add links here as they ship.
 const columns = [
+	{
+		title: "Product",
+		links: [{ label: "Weekly digest", href: "/digest" }],
+	},
 	{
 		title: "Developers",
 		links: [
@@ -46,21 +51,27 @@ export function Footer() {
 						</div>
 					</div>
 
-					<nav className="grid w-fit gap-y-10">
+					<nav className="grid w-fit grid-cols-2 gap-x-16 gap-y-10">
 						{columns.map((col) => (
 							<div key={col.title}>
 								<p className="text-sm font-medium">{col.title}</p>
 								<ul className="mt-5 space-y-3">
 									{col.links.map((l) => (
 										<li key={l.label}>
-											<a
-												href={l.href}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-sm text-white/60 transition-colors hover:text-white"
-											>
-												{l.label}
-											</a>
+											{l.href.startsWith("/") ? (
+												<Link href={l.href} className="text-sm text-white/60 transition-colors hover:text-white">
+													{l.label}
+												</Link>
+											) : (
+												<a
+													href={l.href}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="text-sm text-white/60 transition-colors hover:text-white"
+												>
+													{l.label}
+												</a>
+											)}
 										</li>
 									))}
 								</ul>

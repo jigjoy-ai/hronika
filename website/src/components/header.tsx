@@ -13,6 +13,12 @@ export function Header() {
 						<Image src="/hronika-horizontal-color.svg" alt="hronika" width={112} height={24} priority />
 					</Link>
 					<nav className="hidden items-center sm:flex">
+						<Link
+							href="/digest"
+							className="rounded-md px-3 py-2 text-sm text-foreground/80 transition-colors hover:text-foreground"
+						>
+							Digest
+						</Link>
 						<DevelopersMenu />
 					</nav>
 				</div>
@@ -37,7 +43,10 @@ export function Header() {
 					</a>
 				</div>
 			</div>
-			<div className="flex justify-center border-t border-line/70 sm:hidden">
+			<div className="flex items-center justify-center border-t border-line/70 sm:hidden">
+				<Link href="/digest" className="px-3 py-2 text-sm text-foreground/80">
+					Digest
+				</Link>
 				<DevelopersMenu />
 			</div>
 		</header>
