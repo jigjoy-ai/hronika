@@ -30,9 +30,9 @@ HRONIKA_API_KEY=sk-your-key
 HRONIKA_PROJECT_ID=your-project-id
 ```
 
-`createHronika()` reads that file. The first save creates the agent in that project.
+Both SDKs read that file. The first save creates the agent in that project.
 
-TypeScript Example
+### TypeScript example
 
 ```ts
 import { createHronika } from "hronika";
@@ -57,6 +57,54 @@ await hronika.save({
 
 await hronika.undo("super-bot");
 await hronika.redo("super-bot");
+```
+
+### Go example
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+
+    hronika "github.com/jigjoy-ai/hronika/sdks/go"
+)
+
+func main() {
+    client, err := hronika.New(hronika.Options{})
+    if err != nil {
+        log.Fatal(err)
+    }
+    ctx := context.Background()
+    _, err = client.Save(ctx, hronika.CheckpointInput{
+        AgentID: "super-bot",
+        Type: hronika.InferenceRequest,
+        Parameters: map[string]any{
+            "model": "your-model",
+            "messages": []map[string]string{
+                {"role": "user", "content": "What is the capital of France?"},
+            },
+        },
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    _, err = client.Save(ctx, hronika.CheckpointInput{
+        AgentID: "super-bot",
+        Type: hronika.InferenceResult,
+        Result: map[string]any{"text": "Paris."},
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if _, err = client.Undo(ctx, "super-bot"); err != nil {
+        log.Fatal(err)
+    }
+    if _, err = client.Redo(ctx, "super-bot"); err != nil {
+        log.Fatal(err)
+    }
+}
 ```
 
 ## TypeScript SDK
