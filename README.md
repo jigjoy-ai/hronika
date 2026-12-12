@@ -4,6 +4,8 @@
 
 <h2 align="center">Version control for AI agents.</h2>
 
+<p align="center">English · <a href="README.ar.md">العربية</a></p>
+
 Hronika saves every inference and tool call as a checkpoint. If your agent's context gets messy or too long, you can step back to an earlier checkpoint.
 
 ## Contents
