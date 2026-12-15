@@ -98,12 +98,16 @@ export class HronikaSDK {
 		return this.request("/checkpoints/projects")
 	}
 
-	listAgents(projectId: string): Promise<AgentSummary[]> {
-		return this.request(`/checkpoints/projects/${encodeURIComponent(projectId)}/agents`)
+	async listAgents(projectId: string): Promise<AgentSummary[]> {
+		const agents = await this.request<AgentSummary[]>(
+			`/checkpoints/projects/${encodeURIComponent(projectId)}/agents`,
+		)
+		return agents.map(decodeAgentId)
 	}
 
-	getAgent(agentId: string): Promise<Agent> {
-		return this.request(`/checkpoints/agents/${encodeURIComponent(agentId)}`)
+	async getAgent(agentId: string): Promise<Agent> {
+		const agent = await this.request<Agent>(`/checkpoints/agents/${encodeURIComponent(agentId)}`)
+		return decodeAgentId(agent)
 	}
 
 	deleteAgent(agentId: string): Promise<{ deleted: boolean }> {
@@ -140,6 +144,17 @@ export class HronikaSDK {
 
 export function createHronika(options: HronikaSDKOptions = {}): HronikaSDK {
 	return new HronikaSDK(options)
+}
+
+// Workaround for a server-side issue: the API echoes back agentId already
+// percent-encoded (e.g. "demo%20%C3%A9" for "demo é") instead of decoding it.
+// Decode defensively here so SDK consumers see the original id. See #34.
+function decodeAgentId<T extends { id: string }>(agent: T): T {
+	try {
+		return { ...agent, id: decodeURIComponent(agent.id) }
+	} catch {
+		return agent // id wasn't percent-encoded / isn't a valid sequence — leave it alone
+	}
 }
 
 function safeJson(text: string): unknown {
