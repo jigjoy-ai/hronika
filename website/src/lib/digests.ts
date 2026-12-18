@@ -3,6 +3,7 @@ export type Digest = {
 	date: string
 	title: string
 	summary: string
+	image?: string
 }
 
 export const digests: Digest[] = [
@@ -12,6 +13,7 @@ export const digests: Digest[] = [
 		title: "We made zero progress this week",
 		summary:
 			"Or did we? We went down a rabbit hole on the history of software architecture and launched A Pattern Language for AI Agents.",
+		image: "/digest/zero-progress/thumbnail-og.png",
 	},
 	{
 		slug: "hronika-inception",

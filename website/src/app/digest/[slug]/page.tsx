@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 	const digest = getDigest(slug)
 	if (!digest) return {}
 	const title = `${digest.title}.`
+	const images = digest.image ? [{ url: digest.image, width: 1200, height: 630, alt: title }] : undefined
 	return {
 		title: `${title} — hronika`,
 		description: digest.summary,
@@ -28,6 +29,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 			title,
 			description: digest.summary,
 			url: `/digest/${digest.slug}`,
+			images,
+		},
+		twitter: {
+			card: "summary_large_image",
+			title,
+			description: digest.summary,
+			images: digest.image ? [digest.image] : undefined,
 		},
 	}
 }
