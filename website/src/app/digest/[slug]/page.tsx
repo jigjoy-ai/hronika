@@ -5,9 +5,11 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { digests, getDigest } from "@/lib/digests"
 import { HronikaInception } from "@/components/digests/hronika-inception"
+import { NewDesignPatterns } from "@/components/digests/new-design-patterns"
 import { ZeroProgress } from "@/components/digests/zero-progress"
 
 const bodies: Record<string, () => React.ReactNode> = {
+	"new-design-patterns": NewDesignPatterns,
 	"zero-progress": ZeroProgress,
 	"hronika-inception": HronikaInception,
 }
