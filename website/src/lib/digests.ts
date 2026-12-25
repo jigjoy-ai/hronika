@@ -8,6 +8,14 @@ export type Digest = {
 
 export const digests: Digest[] = [
 	{
+		slug: "new-design-patterns",
+		date: "December 25",
+		title: "New Design Patterns & Our Vision for Agent Harnesses",
+		summary:
+			"Gearbox and Skills Over MCP join the pattern collection, and why we continue to bet on Domain-Driven Design and reading code.",
+		image: "/digest/new-design-patterns/thumbnail-og.png",
+	},
+	{
 		slug: "zero-progress",
 		date: "December 18",
 		title: "We made zero progress this week",
